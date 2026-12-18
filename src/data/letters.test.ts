@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { LETTERS, randomPicture, soundsAlike } from './letters';
+import { DIGRAPHS, LETTERS, SOUND_CARDS, cardLabel, randomPicture, soundsAlike } from './letters';
 
-const allPictures = LETTERS.flatMap((l) => l.pictures.map((p) => ({ ...p, letter: l.letter })));
+const allPictures = SOUND_CARDS.flatMap((l) => l.pictures.map((p) => ({ ...p, letter: l.letter })));
 
 describe('letter data', () => {
   it('covers the alphabet a–z in order', () => {
@@ -30,6 +30,26 @@ describe('letter data', () => {
     const words = allPictures.map((p) => p.word);
     expect(new Set(emoji).size).toBe(emoji.length);
     expect(new Set(words).size).toBe(words.length);
+  });
+});
+
+describe('digraphs', () => {
+  it('are the two-letter sounds of school Unit 7', () => {
+    expect(DIGRAPHS.map((d) => d.letter)).toEqual(['ch', 'sh', 'th', 'ng']);
+  });
+
+  it('only use picture words that start (or, for ng, end) with the digraph', () => {
+    for (const d of DIGRAPHS) {
+      for (const p of d.pictures) {
+        const ok = d.soundAt === 'end' ? p.word.endsWith(d.letter) : p.word.startsWith(d.letter);
+        expect(ok, `${p.word} under "${d.letter}"`).toBe(true);
+      }
+    }
+  });
+
+  it('are written lowercase only, while single letters show both cases', () => {
+    expect(cardLabel('ch')).toBe('ch');
+    expect(cardLabel('m')).toBe('Mm');
   });
 });
 

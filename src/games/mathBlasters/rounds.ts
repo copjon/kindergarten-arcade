@@ -11,6 +11,15 @@ export const ZERO_FACT_WEIGHT = 0.3;
 
 export type OpChoice = 'add' | 'subtract' | 'mix';
 
+/**
+ * How big the numbers get. TN kindergarten standards ask for adding and
+ * subtracting within 10 (K.OA.A.2) and fluency within 5 (K.OA.A.5).
+ */
+export type RangeChoice = 5 | 10;
+
+/** Every number in the fact (both parts and the answer) is at most max. */
+export const withinRange = (fact: MathFact, max: RangeChoice) => Math.max(fact.a, fact.b, fact.answer) <= max;
+
 function pick(facts: MathFact[], history: SessionEntry[], count: number): MathFact[] {
   const byKey = new Map(facts.map((f) => [f.key, f]));
   const weights = practiceWeights([...byKey.keys()], history, GAME_ID);
@@ -22,14 +31,17 @@ function pick(facts: MathFact[], history: SessionEntry[], count: number): MathFa
  * The session's facts, weighted toward ones recently missed or answered slowly.
  * A mixed session is split evenly between adding and taking away.
  */
-export function pickSessionFacts(history: SessionEntry[] = [], ops: OpChoice = 'mix'): MathFact[] {
-  if (ops === 'add') return pick(ADDITION_FACTS, history, FACTS_PER_SESSION);
-  if (ops === 'subtract') return pick(SUBTRACTION_FACTS, history, FACTS_PER_SESSION);
+export function pickSessionFacts(
+  history: SessionEntry[] = [],
+  ops: OpChoice = 'mix',
+  max: RangeChoice = MAX_NUMBER as RangeChoice,
+): MathFact[] {
+  const adding = ADDITION_FACTS.filter((f) => withinRange(f, max));
+  const subtracting = SUBTRACTION_FACTS.filter((f) => withinRange(f, max));
+  if (ops === 'add') return pick(adding, history, FACTS_PER_SESSION);
+  if (ops === 'subtract') return pick(subtracting, history, FACTS_PER_SESSION);
   const adds = Math.ceil(FACTS_PER_SESSION / 2);
-  return shuffle([
-    ...pick(ADDITION_FACTS, history, adds),
-    ...pick(SUBTRACTION_FACTS, history, FACTS_PER_SESSION - adds),
-  ]);
+  return shuffle([...pick(adding, history, adds), ...pick(subtracting, history, FACTS_PER_SESSION - adds)]);
 }
 
 const inRange = (n: number) => n >= 0 && n <= MAX_NUMBER;

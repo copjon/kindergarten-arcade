@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ALL_FACTS, MAX_NUMBER, isZeroFact, parseFact } from '../../data/mathFacts';
 import type { SessionEntry } from '../../lib/history';
-import { FACTS_PER_SESSION, GAME_ID, OPTION_COUNT, buildOptions, pickSessionFacts } from './rounds';
+import { FACTS_PER_SESSION, GAME_ID, OPTION_COUNT, buildOptions, pickSessionFacts, withinRange } from './rounds';
 
 describe('Math Blasters rounds', () => {
   it('picks a short set of distinct facts for each session', () => {
@@ -13,6 +13,16 @@ describe('Math Blasters rounds', () => {
   it('sticks to the chosen operation', () => {
     expect(pickSessionFacts([], 'add').every((f) => f.op === '+')).toBe(true);
     expect(pickSessionFacts([], 'subtract').every((f) => f.op === '-')).toBe(true);
+  });
+
+  it('keeps every number within 5 when asked (TN fluency standard K.OA.A.5)', () => {
+    for (let run = 0; run < 25; run++) {
+      for (const ops of ['add', 'subtract', 'mix'] as const) {
+        const facts = pickSessionFacts([], ops, 5);
+        expect(facts).toHaveLength(FACTS_PER_SESSION);
+        for (const f of facts) expect(withinRange(f, 5), f.key).toBe(true);
+      }
+    }
   });
 
   it('splits a mixed session evenly between adding and taking away', () => {

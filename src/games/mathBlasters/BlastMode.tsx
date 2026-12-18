@@ -12,7 +12,7 @@ import { playBlasterSound, playErrorSound } from '../../lib/sound';
 import { FIRST_TRY_POINTS, MAX_SPEED_BONUS, pointsFor, timeBonusFor } from '../../lib/scoring';
 import { describeFact } from '../../lib/itemDisplay';
 import { PictureBuilder } from './PictureBuilder';
-import { GAME_ID, buildOptions, pickSessionFacts, type OpChoice } from './rounds';
+import { GAME_ID, buildOptions, pickSessionFacts, type OpChoice, type RangeChoice } from './rounds';
 
 type Speech = ReturnType<typeof useSpeech>;
 
@@ -20,6 +20,7 @@ const GAME_TITLE = 'Math Blasters';
 const HINT_AFTER_MISSES = 2;
 const PROMPT = 'Blast the answer! 🚀';
 const OPS_KEY = 'mathBlasters.ops';
+const RANGE_KEY = 'mathBlasters.max';
 
 const MATH_CHEERS = [
   'Yes! You got it! 🎉',
@@ -37,7 +38,29 @@ const OP_CHOICES: { value: OpChoice; label: string }[] = [
   { value: 'mix', label: '🔀 Mix' },
 ];
 
+const RANGE_CHOICES: { value: RangeChoice; label: string }[] = [
+  { value: 5, label: 'Up to 5' },
+  { value: 10, label: 'Up to 10' },
+];
+
 const now = () => Date.now();
+
+function loadRange(): RangeChoice {
+  try {
+    if (localStorage.getItem(RANGE_KEY) === '5') return 5;
+  } catch {
+    /* ignore */
+  }
+  return 10;
+}
+
+function saveRange(max: RangeChoice) {
+  try {
+    localStorage.setItem(RANGE_KEY, String(max));
+  } catch {
+    /* ignore */
+  }
+}
 
 function loadOps(): OpChoice {
   try {
@@ -62,7 +85,8 @@ const askFor = (fact: MathFact) => `What is ${spokenFact(fact)}?`;
 export function BlastMode({ speech }: { speech: Speech }) {
   const { speak } = speech;
   const [ops, setOps] = useState<OpChoice>(loadOps);
-  const [facts, setFacts] = useState(() => pickSessionFacts(loadHistory(), ops));
+  const [max, setMax] = useState<RangeChoice>(loadRange);
+  const [facts, setFacts] = useState(() => pickSessionFacts(loadHistory(), ops, max));
   const [index, setIndex] = useState(0);
   const [options, setOptions] = useState(() => buildOptions(facts[0]));
   const [wave, setWave] = useState(0);
@@ -100,8 +124,8 @@ export function BlastMode({ speech }: { speech: Speech }) {
     roundStart.current = now();
   }
 
-  function startNewSession(nextOps: OpChoice = ops) {
-    const nextFacts = pickSessionFacts(loadHistory(), nextOps);
+  function startNewSession(nextOps: OpChoice = ops, nextMax: RangeChoice = max) {
+    const nextFacts = pickSessionFacts(loadHistory(), nextOps, nextMax);
     setFacts(nextFacts);
     setIndex(0);
     setOptions(buildOptions(nextFacts[0]));
@@ -118,6 +142,13 @@ export function BlastMode({ speech }: { speech: Speech }) {
     setOps(next);
     saveOps(next);
     startNewSession(next);
+  }
+
+  function chooseRange(next: RangeChoice) {
+    if (next === max) return;
+    setMax(next);
+    saveRange(next);
+    startNewSession(ops, next);
   }
 
   function advance() {
@@ -239,6 +270,19 @@ export function BlastMode({ speech }: { speech: Speech }) {
               onClick={() => chooseOps(choice.value)}
               disabled={busy}
               aria-pressed={ops === choice.value}
+            >
+              {choice.label}
+            </button>
+          ))}
+        </div>
+        <div className="op-filter" role="group" aria-label="Choose how big the numbers get">
+          {RANGE_CHOICES.map((choice) => (
+            <button
+              key={choice.value}
+              className={`op-pill ${max === choice.value ? 'active' : ''}`}
+              onClick={() => chooseRange(choice.value)}
+              disabled={busy}
+              aria-pressed={max === choice.value}
             >
               {choice.label}
             </button>

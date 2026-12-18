@@ -43,6 +43,7 @@ test('home screen lists the games and the parent dashboard', async ({ page }) =>
   await expect(page).toHaveTitle('Kindergarten Arcade');
   await expect(page.getByRole('heading', { level: 1 })).toContainText(/Kindergarten\s*Arcade/i);
   await expect(page.getByText('Word Invaders', { exact: true })).toBeVisible();
+  await expect(page.getByText('Blend Blaster', { exact: true })).toBeVisible();
   await expect(page.getByText('Alpha Blast', { exact: true })).toBeVisible();
   await expect(page.getByText('Math Blasters', { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: /For Parents/ })).toBeVisible();
@@ -67,6 +68,8 @@ test.describe('Word Invaders', () => {
     await page.getByRole('button', { name: /Learn Words/ }).click();
     await page.getByRole('button', { name: 'Word the', exact: true }).click();
     await expect(page.locator('.learn-word')).toHaveText('the');
+    // The school marks only the tricky part of a Tricky Word: in "the", the e.
+    await expect(page.locator('.learn-word .tricky-part')).toHaveText('e');
     await expect(page.locator('.learn-sentence mark')).toHaveText('the');
     await expect(page.getByRole('button', { name: /Spell it/ })).toBeVisible();
   });
@@ -75,14 +78,26 @@ test.describe('Word Invaders', () => {
 test.describe('Alpha Blast', () => {
   test('a correct match scores and moves to the next letter', async ({ page }) => {
     await openGame(page, 'Alpha Blast');
-    await expect(page.getByText('Letter 1 of 10')).toBeVisible();
+    // Level 1 is school Unit 3: m a t d o c g i.
+    await expect(page.getByText('Letter 1 of 8')).toBeVisible();
+    await expect(page.getByText(/m a t d o c g i/)).toBeVisible();
 
     const options = page.locator('.opt');
     await expect(options).toHaveCount(4);
     await hitByElimination(options, '.opt.right');
 
     await expect(page.locator('.quiz-score')).not.toHaveText('⭐ 0 pts');
-    await expect(page.getByText('Letter 2 of 10')).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText('Letter 2 of 8')).toBeVisible({ timeout: 15_000 });
+  });
+
+  test('picking a later level is remembered', async ({ page }) => {
+    await openGame(page, 'Alpha Blast');
+    await page.getByRole('button', { name: 'Level 4' }).click();
+    await expect(page.getByText(/ch sh th q ng/)).toBeVisible();
+    await expect(page.getByText('Letter 1 of 10')).toBeVisible();
+    await page.reload();
+    await page.getByText('Alpha Blast', { exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Level 4' })).toHaveAttribute('aria-pressed', 'true');
   });
 
   test('Explore Letters lets you browse the alphabet', async ({ page }) => {
@@ -95,6 +110,31 @@ test.describe('Alpha Blast', () => {
     await page.getByRole('button', { name: 'Letter x', exact: true }).click();
     await expect(page.locator('.spotlight-word')).toHaveText(/fox|box|six/);
     await expect(page.locator('.spotlight-hint')).toHaveText('X is at the end!');
+
+    await page.getByRole('button', { name: 'Sound sh', exact: true }).click();
+    await expect(page.locator('.spotlight-letter')).toHaveText('sh');
+  });
+});
+
+test.describe('Blend Blaster', () => {
+  test('reading the word and blasting its picture scores and moves on', async ({ page }) => {
+    await openGame(page, 'Blend Blaster');
+    await expect(page.getByText('Word 1 of 6')).toBeVisible();
+    const word = (await page.locator('.blend-word').textContent())!;
+    await page.getByRole('button', { name: `picture ${word}`, exact: true }).click();
+    await expect(page.locator('.opt.right')).toHaveCount(1);
+    await expect(page.locator('.quiz-score')).not.toHaveText('⭐ 0 pts');
+    await expect(page.getByText('Word 2 of 6')).toBeVisible({ timeout: 15_000 });
+  });
+
+  test('Sound It Out hides the picture until the word is blended', async ({ page }) => {
+    await openGame(page, 'Blend Blaster');
+    await page.getByRole('button', { name: /Sound It Out/ }).click();
+    await expect(page.locator('.blend-picture')).toHaveText('❔');
+    await page.locator('.sound-tile').first().click();
+    await expect(page.locator('.sound-tile.lit')).toHaveCount(1);
+    await page.getByRole('button', { name: /Blend it/ }).click();
+    await expect(page.locator('.blend-picture')).not.toHaveText('❔', { timeout: 15_000 });
   });
 });
 
@@ -154,14 +194,16 @@ test('parent dashboard shows saved practice history per game', async ({ page }) 
         entry('sight-words', 'Word Invaders', ['the']),
         entry('letter-sounds', 'Alpha Blast', ['q']),
         entry('math-blasters', 'Math Blasters', ['7-2']),
+        entry('blend-words', 'Blend Blaster', ['ship']),
       ]),
     );
   });
   await page.goto('./');
   await page.getByRole('button', { name: /For Parents/ }).click();
-  await expect(page.getByRole('heading', { name: 'Words to work on' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Letters to work on' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Tricky Words to work on' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Letter sounds to work on' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Words to sound out' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Math facts to work on' })).toBeVisible();
   await expect(page.getByText('7 − 2 = 5')).toBeVisible();
-  await expect(page.locator('.history-row')).toHaveCount(3);
+  await expect(page.locator('.history-row')).toHaveCount(4);
 });

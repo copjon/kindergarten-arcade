@@ -280,3 +280,56 @@ export function randomPicture(letter: LetterInfo, avoid?: LetterPicture): Letter
   const pool = avoid && letter.pictures.length > 1 ? letter.pictures.filter((p) => p.word !== avoid.word) : letter.pictures;
   return pool[Math.floor(Math.random() * pool.length)];
 }
+
+/**
+ * Two letters, one sound: the digraphs taught in TN Foundational Skills
+ * Kindergarten Unit 7. They're shown lowercase only (there's no capital
+ * pairing to learn), and ng sits out Picture Match like x: no word starts with it.
+ */
+export const DIGRAPHS: LetterInfo[] = [
+  {
+    letter: 'ch',
+    sound: 'chuh',
+    pictures: [
+      { word: 'cheese', emoji: '🧀' },
+      { word: 'chair', emoji: '🪑' },
+      { word: 'cherries', emoji: '🍒' },
+      { word: 'chick', emoji: '🐤' },
+    ],
+  },
+  {
+    letter: 'sh',
+    sound: 'shhh',
+    pictures: [
+      { word: 'ship', emoji: '🚢' },
+      { word: 'sheep', emoji: '🐑' },
+      { word: 'shell', emoji: '🐚' },
+      { word: 'shark', emoji: '🦈' },
+    ],
+  },
+  {
+    letter: 'th',
+    sound: 'thh',
+    pictures: [
+      { word: 'thumb', emoji: '👍' },
+      { word: 'thread', emoji: '🧵' },
+    ],
+  },
+  {
+    letter: 'ng',
+    sound: 'nng',
+    pictures: [
+      { word: 'ring', emoji: '💍' },
+      { word: 'king', emoji: '🤴' },
+    ],
+    soundAt: 'end',
+  },
+];
+
+/** Every sound card: the alphabet, then the digraphs. */
+export const SOUND_CARDS: LetterInfo[] = [...LETTERS, ...DIGRAPHS];
+
+/** How a sound card is written: "Mm" for a letter, just "ch" for a digraph. */
+export function cardLabel(letter: string): string {
+  return letter.length > 1 ? letter : letter.toUpperCase() + letter;
+}
