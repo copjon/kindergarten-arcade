@@ -76,18 +76,24 @@ describe('Blend Blaster gameplay', () => {
 describe('Blend Blaster level intro', () => {
   beforeEach(() => localStorage.clear());
 
-  it('opens a new level with its lesson, then demonstrates blending on words not in the quiz', async () => {
+  it('shows a pictured example word as its sounds, silent until tapped', async () => {
     const { speech, speak } = fakeSpeech();
     render(<ReadItMode speech={speech} />);
     const level = BLEND_LEVELS[0];
-    expect(screen.getByText(level.tip!)).toBeInTheDocument();
-    await waitFor(() => expect(speak).toHaveBeenCalledWith(level.tip, expect.anything()));
-
-    await userEvent.click(screen.getByRole('button', { name: /Next/ }));
     const [example] = level.examples!;
-    // The demo lights each sound as it's said, then says the word.
-    await waitFor(() => expect(speak).toHaveBeenCalledWith(`${example}!`, expect.anything()));
-    for (const sound of spokenSounds(example)) expect(speak).toHaveBeenCalledWith(sound, expect.anything());
+    expect(screen.getByText(level.tip!)).toBeInTheDocument();
+    expect(screen.getByText(example.emoji)).toBeInTheDocument();
+    const tiles = screen.getAllByRole('button', { name: /^Hear the sound for/ });
+    expect(tiles.map((t) => t.textContent)).toEqual(example.word.split(''));
+    await new Promise((r) => setTimeout(r, 500));
+    expect(speak).not.toHaveBeenCalled();
+
+    await userEvent.click(tiles[0]);
+    expect(speak).toHaveBeenLastCalledWith(spokenSounds(example.word)[0], expect.anything());
+
+    // Tapping the picture plays the blend: each sound, then the word.
+    await userEvent.click(screen.getByRole('button', { name: `Blend ${example.word}` }));
+    await waitFor(() => expect(speak).toHaveBeenLastCalledWith(`${example.word}!`, expect.anything()));
     for (const quizWord of level.items) expect(speak.mock.calls.some(([t]) => t.includes(quizWord))).toBe(false);
   });
 

@@ -1,13 +1,8 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import type { useSpeech } from '../hooks/useSpeech';
-
-type Speech = ReturnType<typeof useSpeech>;
+import { useState, type ReactNode } from 'react';
 
 export interface IntroSlide {
   id: string;
   content: ReactNode;
-  /** Said when the slide comes up and on "Hear it again". Slides that speak for themselves (a demo) leave it out. */
-  say?: string;
 }
 
 interface Props {
@@ -15,22 +10,18 @@ interface Props {
   /** For grown-ups: where this level sits in the school year. */
   unit: string;
   slides: IntroSlide[];
-  speech: Speech;
   onDone: () => void;
 }
 
-/** A short, spoken walk-through of what a level adds, played before its first session. */
-export function LevelIntro({ title, unit, slides, speech, onDone }: Props) {
-  const { speak } = speech;
+/**
+ * A short, picture-first walk-through of what a level adds, played before its
+ * first session. Nothing is spoken on its own: slides say a sound or word only
+ * when the child taps it.
+ */
+export function LevelIntro({ title, unit, slides, onDone }: Props) {
   const [step, setStep] = useState(0);
   const slide = slides[step];
   const last = step === slides.length - 1;
-
-  useEffect(() => {
-    if (!slide.say) return;
-    const id = setTimeout(() => speak(slide.say!, { rate: 0.8 }), 300);
-    return () => clearTimeout(id);
-  }, [slide, speak]);
 
   return (
     <section className="level-intro" aria-label={`${title} intro`}>
@@ -47,11 +38,6 @@ export function LevelIntro({ title, unit, slides, speech, onDone }: Props) {
           ))}
         </div>
         <div className="spotlight-controls">
-          {slide.say && (
-            <button className="big-btn name" onClick={() => speak(slide.say!, { rate: 0.8 })}>
-              🔊 Hear it again
-            </button>
-          )}
           {step > 0 && (
             <button className="big-btn sound" onClick={() => setStep(step - 1)}>
               ⬅️ Back
@@ -68,5 +54,17 @@ export function LevelIntro({ title, unit, slides, speech, onDone }: Props) {
         )}
       </div>
     </section>
+  );
+}
+
+/** The closing slide's content: a picture and a few words, nothing spoken. */
+export function YourTurn({ emoji, text }: { emoji: string; text: string }) {
+  return (
+    <>
+      <div className="intro-picture" aria-hidden="true">
+        {emoji}
+      </div>
+      <p className="intro-text">{text}</p>
+    </>
   );
 }

@@ -8,22 +8,11 @@ A little React SPA of learning games for kindergartners, with an 8-bit arcade lo
 
 The reading games follow the kindergarten sequence used by Metro Nashville Public Schools: the free [TN Foundational Skills Curriculum Supplement](https://bestforall.tnedu.gov/lessons-and-learning/ela) (built on CKLA Skills). Each game has **levels that line up with the school's units**, shown under the level picker ("school Unit 4"). A level draws from its own items plus every earlier level's, leaning on the new ones. The level picked is remembered per game.
 
-**Every level opens with an intro** the first time it's picked: a short, spoken walk-through of what's new, then "Let's play!". It can be skipped, and the "📘 Intro" button next to the level picker replays it.
+**Every level opens with an intro** the first time it's picked: a short, picture-first walk-through of what's new, then "Let's play!". Nothing is read aloud on its own: tapping a letter plays its sound and tapping a picture plays its word. The intro can be skipped, and the "📘 Intro" button next to the level picker replays it.
 
-- **Alpha Blast:** meets each new sound, sound first ("mmm, mouse!"), with its picture. Ending sounds are heard at the end of a word ("ks, at the end of fox").
-- **Blend Blaster:** the level's reading lesson (blending, then two consonants side by side, two letters for one sound, silent e), then blending modeled on two example words: each sound tile lights up as it's said, then the word. The example words never appear in the game, so the intro never reads an answer for the child.
-- **Word Invaders:** each new Tricky Word with its tricky part underlined and what that part says, the way the Teacher Guides introduce them ("In was, the A says uh"), plus a sentence.
-
-| School unit | What's taught | Where it's practiced |
-| --- | --- | --- |
-| 3 | m a t d o c g i | Alpha Blast Level 1, Blend Blaster Level 1 |
-| 4 | n h s f v z p e | Alpha Blast Level 2, Blend Blaster Level 2 |
-| 5 | b l r u w j y x, k | Alpha Blast Level 3, Blend Blaster Level 3 |
-| 6 | consonant clusters (frog, tent) | Blend Blaster Level 4 |
-| 7 | ch sh th qu ng | Alpha Blast Level 4, Blend Blaster Level 5 |
-| 8 | double letters (ll, ck), first Tricky Words | Blend Blaster Level 5, Word Invaders Level 1 |
-| 9 | more Tricky Words | Word Invaders Levels 2–3 |
-| 10 | ee, a_e, i_e, o_e, Tricky Words | Blend Blaster Level 6, Word Invaders Level 4 |
+- **Alpha Blast:** the level's new sounds as picture cards, then each sound with all its pictures, the sound's letters marked in each word (**m**ouse, fo**x**).
+- **Blend Blaster:** the level's idea in a few words ("Two letters, one sound!"), shown on two pictured example words as sound tiles flowing into the picture (d · i · g → ⛏️). Tapping the picture plays the blend, lighting each tile as its sound is said. The example words never appear in the game, so the intro never gives away an answer.
+- **Word Invaders:** a key for how Tricky Words work (🔊 sound it out, 🧠 remember it), then each new word with its picture, its tricky part underlined, and what that part says (🧠 a says "uh").
 
 ### Alpha Blast
 

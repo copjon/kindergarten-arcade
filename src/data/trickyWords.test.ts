@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { TRICKY_WORDS, findTrickyWord, trickyExplanation, wordParts } from './trickyWords';
+import { TRICKY_WORDS, wordParts } from './trickyWords';
 import { TRICKY_WORD_LEVELS } from './curriculum';
 
 describe('tricky word data', () => {
@@ -41,12 +41,6 @@ describe('tricky word data', () => {
       if (parts.length === 1 && parts[0].text === w.word) continue;
       for (const p of parts) expect(p.says, `${w.word}: ${p.text}`).toBeTruthy();
     }
-  });
-
-  it('explains a Tricky Word the way the Teacher Guides do', () => {
-    expect(trickyExplanation(findTrickyWord('was')!)).toBe('In was, the A says uh.');
-    expect(trickyExplanation(findTrickyWord('where')!)).toBe('In where, the letters W, H say wuh, and the letters E, R, E say air.');
-    expect(trickyExplanation(findTrickyWord('one')!)).toBe('The whole word one is tricky!');
   });
 
   it('uses each word, as a whole word, in its own example sentence', () => {

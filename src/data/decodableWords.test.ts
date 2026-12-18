@@ -26,19 +26,22 @@ describe('decodable word data', () => {
     });
   });
 
-  it('gives every level an intro lesson with example words that never come up in the quiz', () => {
+  it('gives every level an intro lesson with pictured example words that never come up in the quiz', () => {
     const quizWords = new Set(BLEND_LEVELS.flatMap((l) => l.items));
     for (const level of BLEND_LEVELS) {
       expect(level.tip, level.name).toBeTruthy();
       expect(level.examples?.length, level.name).toBeGreaterThan(0);
-      for (const w of level.examples!) expect(quizWords.has(w), `${w} (${level.name})`).toBe(false);
+      for (const { word, emoji } of level.examples!) {
+        expect(quizWords.has(word), `${word} (${level.name})`).toBe(false);
+        expect(emoji, word).toBeTruthy();
+      }
     }
   });
 
   it('only uses taught sounds in the first levels’ intro examples', () => {
     [1, 2, 3, 3].forEach((soundLevels, i) => {
       const taught = new Set(levelPool(SOUND_LEVELS, soundLevels - 1));
-      for (const word of BLEND_LEVELS[i].examples!) {
+      for (const { word } of BLEND_LEVELS[i].examples!) {
         for (const s of soundSpellings(word)) expect(taught.has(s), `${word} uses ${s}`).toBe(true);
       }
     });

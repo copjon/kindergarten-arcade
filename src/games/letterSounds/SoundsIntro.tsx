@@ -1,6 +1,6 @@
 import { SOUND_LEVELS } from '../../data/curriculum';
-import { SOUND_CARDS, cardLabel } from '../../data/letters';
-import { LevelIntro, type IntroSlide } from '../../components/LevelIntro';
+import { SOUND_CARDS, cardLabel, type LetterInfo } from '../../data/letters';
+import { LevelIntro, YourTurn, type IntroSlide } from '../../components/LevelIntro';
 import type { useSpeech } from '../../hooks/useSpeech';
 
 type Speech = ReturnType<typeof useSpeech>;
@@ -11,61 +11,83 @@ interface Props {
   onDone: () => void;
 }
 
-/** Meets each new sound, sound first (the way the school does it), with a picture word. */
+/** The picture word with the sound's letters marked where they are: mouse, fox. */
+function MarkedWord({ word, card }: { word: string; card: LetterInfo }) {
+  const n = card.letter.length;
+  const [before, mark, after] =
+    card.soundAt === 'end' ? [word.slice(0, -n), word.slice(-n), ''] : ['', word.slice(0, n), word.slice(n)];
+  return (
+    <span className="intro-pic-word">
+      {before}
+      <mark>{mark}</mark>
+      {after}
+    </span>
+  );
+}
+
+/** Meets each new sound through its pictures. Tap the letter for its sound, a picture for its word. */
 export function SoundsIntro({ level, speech, onDone }: Props) {
+  const { speak } = speech;
   const { name, unit, items } = SOUND_LEVELS[level];
-  const hasTeams = items.some((l) => l.length > 1);
-  const opening =
-    level === 0
-      ? 'Every letter makes a sound. Let’s learn our first sounds!'
-      : hasTeams
-        ? 'Some sounds are written with two letters. Two letters, one sound! Let’s meet them.'
-        : `Let’s learn ${items.length} new sounds!`;
+  const cards = items.map((l) => SOUND_CARDS.find((c) => c.letter === l)!);
 
   const slides: IntroSlide[] = [
     {
-      id: 'opening',
-      say: opening,
+      id: 'overview',
       content: (
         <>
-          <p className="intro-text">{opening}</p>
-          <div className="intro-tiles">
-            {items.map((l) => (
-              <span key={l} className="letter-tile">
-                {cardLabel(l)}
-              </span>
+          <p className="intro-text">New sounds!</p>
+          <div className="intro-pic-grid">
+            {cards.map((card) => (
+              <button
+                key={card.letter}
+                className="intro-pic-card"
+                onClick={() => speak(card.sound, { rate: 0.75 })}
+                aria-label={`Hear the sound for ${card.letter}`}
+              >
+                <span className="intro-pic-emoji" aria-hidden="true">
+                  {card.pictures[0].emoji}
+                </span>
+                <span className="intro-pic-letter">{cardLabel(card.letter)}</span>
+              </button>
             ))}
           </div>
         </>
       ),
     },
-    ...items.map((letter): IntroSlide => {
-      const card = SOUND_CARDS.find((c) => c.letter === letter)!;
-      const picture = card.pictures[0];
-      const atEnd = card.soundAt === 'end';
-      return {
-        id: letter,
-        say: atEnd
-          ? `${card.sound}. Listen for ${card.sound} at the end of ${picture.word}. ${picture.word}!`
-          : `${card.sound}. ${card.sound}, ${picture.word}!`,
+    ...cards.map(
+      (card): IntroSlide => ({
+        id: card.letter,
         content: (
           <>
-            <div className="intro-big">{cardLabel(letter)}</div>
-            <div className="intro-picture" aria-hidden="true">
-              {picture.emoji}
+            <button
+              className="intro-big intro-tap"
+              onClick={() => speak(card.sound, { rate: 0.75 })}
+              aria-label={`Hear the sound for ${card.letter}`}
+            >
+              {cardLabel(card.letter)}
+            </button>
+            <div className="intro-pic-grid">
+              {card.pictures.map((p) => (
+                <button
+                  key={p.word}
+                  className="intro-pic-card"
+                  onClick={() => speak(p.word, { rate: 0.85 })}
+                  aria-label={`Hear ${p.word}`}
+                >
+                  <span className="intro-pic-emoji" aria-hidden="true">
+                    {p.emoji}
+                  </span>
+                  <MarkedWord word={p.word} card={card} />
+                </button>
+              ))}
             </div>
-            <p className="intro-text">
-              {atEnd ? `Listen at the end: ${picture.word}` : `${picture.word} starts with this sound`}
-            </p>
+            {card.soundAt === 'end' && <p className="intro-text">👂 at the end</p>}
           </>
         ),
-      };
-    }),
-    {
-      id: 'your-turn',
-      say: 'Your turn! Hear a sound, then find the picture that starts with it.',
-      content: <p className="intro-text">Your turn! Hear a sound, then find the picture that starts with it. 🚀</p>,
-    },
+      }),
+    ),
+    { id: 'your-turn', content: <YourTurn emoji="🖼️👆" text="Your turn! Find the picture that starts with each sound." /> },
   ];
-  return <LevelIntro title={name} unit={unit} slides={slides} speech={speech} onDone={onDone} />;
+  return <LevelIntro title={name} unit={unit} slides={slides} onDone={onDone} />;
 }

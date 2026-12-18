@@ -74,23 +74,6 @@ export function wordParts(parts: string): WordPart[] {
   );
 }
 
-/** Spelled with letter names for speech: "wh" → "W, H". */
-const letterNames = (text: string) => text.toUpperCase().split('').join(', ');
-
-/**
- * How the intro explains a Tricky Word, as the Teacher Guides do: name the
- * tricky letters and what they say. "In was, the A says uh."
- */
-export function trickyExplanation(word: TrickyWord): string {
-  const tricky = wordParts(word.parts).filter((p) => p.tricky);
-  if (tricky.length === 1 && tricky[0].text === word.word) return `The whole word ${word.word} is tricky!`;
-  const pieces = tricky.map((p) => {
-    const which = p.text.length > 1 ? `the letters ${letterNames(p.text)}` : `the ${letterNames(p.text)}`;
-    return p.says ? `${which} ${p.text.length > 1 ? 'say' : 'says'} ${p.says}` : `${which} is tricky`;
-  });
-  return `In ${word.word}, ${pieces.join(', and ')}.`;
-}
-
 export function findTrickyWord(word: string): TrickyWord | undefined {
   return TRICKY_WORDS.find((w) => w.word === word);
 }

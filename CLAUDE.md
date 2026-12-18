@@ -40,7 +40,7 @@ Reading content follows Metro Nashville Public Schools' kindergarten sequence: t
 - **Only taught sounds.** A level's words and distractors use only sounds taught by that unit (`decodableWords.test.ts` checks Levels 1–4).
 - **Tricky Words aren't whole-word memorization.** The child sounds out the regular part and remembers the tricky part; `trickyWords.ts` marks it, and what it says, as the guides do (`w[a=uh]s`). Call them "Tricky Words" (the school's term), not heart or sight words.
 - **The child blends.** Reading games never say the target word before it's answered; help says the separate sounds only.
-- **Every level has an intro** (`LevelIntro` + a per-game `*Intro.tsx`), shown on the level's first visit (`introSeen`/`markIntroSeen` in `lib/levels`) and replayable from the level picker. Blend Blaster's intro examples (`examples` on its levels) must stay out of the quiz. Gameplay tests that aren't about the intro call `markIntroSeen` first; e2e's `openGame` skips it.
+- **Every level has an intro** (`LevelIntro` + a per-game `*Intro.tsx`). Intros teach with pictures and speak only when the child taps something (no auto-played narration). Each is shown on the level's first visit (`introSeen`/`markIntroSeen` in `lib/levels`) and replayable from the level picker. Blend Blaster's intro examples (`examples` on its levels) must stay out of the quiz. Gameplay tests that aren't about the intro call `markIntroSeen` first; e2e's `openGame` skips it.
 
 ## Adding a game
 

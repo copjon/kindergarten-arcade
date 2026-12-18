@@ -125,12 +125,12 @@ test.describe('Alpha Blast', () => {
 });
 
 test.describe('Blend Blaster', () => {
-  test('a new level opens with an intro that demonstrates blending, then the game', async ({ page }) => {
+  test('a new level opens with a picture intro of blending, then the game', async ({ page }) => {
     await openGame(page, 'Blend Blaster', { keepIntro: true });
     await expect(page.getByRole('region', { name: 'Level 1 intro' })).toBeVisible();
-    await expect(page.getByText(/say each sound, then blend/)).toBeVisible();
-    await page.getByRole('button', { name: /Next/ }).click();
-    await expect(page.locator('.sound-tile')).toHaveText(['m', 'a', 't']);
+    await expect(page.getByText('Say each sound, then blend!')).toBeVisible();
+    await expect(page.locator('.sound-tile')).toHaveText(['d', 'i', 'g']);
+    await expect(page.getByRole('button', { name: 'Blend dig' })).toContainText('⛏️');
     while (!(await page.getByRole('button', { name: /Let's play/ }).isVisible())) {
       await page.getByRole('button', { name: /Next/ }).click();
     }

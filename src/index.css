@@ -1743,3 +1743,101 @@ button {
 .intro-replay {
   margin-left: 6px;
 }
+
+.intro-tap {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0 10px;
+  border-radius: 12px;
+}
+
+.intro-tap:active {
+  transform: translateY(2px);
+}
+
+.intro-pic-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.intro-pic-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 76px;
+  padding: 8px 10px;
+  border: 3px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: 0 4px 0 var(--shadow);
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.intro-pic-card:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--shadow);
+}
+
+.intro-pic-emoji {
+  font-size: 2.6rem;
+  line-height: 1.1;
+}
+
+.intro-pic-letter {
+  font-family: 'Baloo 2', sans-serif;
+  font-weight: 800;
+  font-size: 1.4rem;
+  color: var(--purple);
+}
+
+.intro-pic-word {
+  font-size: 1.05rem;
+  color: var(--ink);
+}
+
+.intro-pic-word mark {
+  background: none;
+  color: var(--coral);
+  font-weight: 800;
+}
+
+.blend-demo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.blend-arrow {
+  font-size: 1.6rem;
+}
+
+.blend-demo-picture .intro-pic-emoji {
+  font-size: 3.6rem;
+}
+
+.tricky-key {
+  display: flex;
+  gap: 4px;
+}
+
+.tricky-key-part {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.tricky-key-icon {
+  font-size: 1.8rem;
+}
+
+.intro-sentence {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--ink-soft);
+}
