@@ -7,10 +7,12 @@ interface Props {
   disabled?: boolean;
   /** How the items of a level are listed under the picker, e.g. letters joined by spaces. */
   describe?: (level: Level) => string;
+  /** Replays the chosen level's intro. */
+  onIntro?: () => void;
 }
 
 /** A row of level pills, with what the chosen level adds and its school unit underneath. */
-export function LevelPicker({ levels, value, onChange, disabled, describe }: Props) {
+export function LevelPicker({ levels, value, onChange, disabled, describe, onIntro }: Props) {
   const current = levels[value];
   return (
     <div className="level-picker">
@@ -30,6 +32,11 @@ export function LevelPicker({ levels, value, onChange, disabled, describe }: Pro
       <p className="level-detail">
         {describe ? `${describe(current)} · ` : ''}
         <span className="level-unit">school {current.unit}</span>
+        {onIntro && (
+          <button className="intro-replay" onClick={onIntro} disabled={disabled}>
+            📘 Intro
+          </button>
+        )}
       </p>
     </div>
   );

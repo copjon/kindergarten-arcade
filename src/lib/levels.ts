@@ -44,3 +44,22 @@ export function levelWeights(
   for (const [item, w] of weights) if (fresh.has(item)) weights.set(item, w * NEW_ITEM_BOOST);
   return weights;
 }
+
+const introKey = (gameId: string, index: number) => `arcade.intro.${gameId}.${index}`;
+
+/** Whether this level's intro has been played (or skipped) before. */
+export function introSeen(gameId: string, index: number): boolean {
+  try {
+    return localStorage.getItem(introKey(gameId, index)) === '1';
+  } catch {
+    return true; // no storage: don't replay the intro every visit
+  }
+}
+
+export function markIntroSeen(gameId: string, index: number): void {
+  try {
+    localStorage.setItem(introKey(gameId, index), '1');
+  } catch {
+    /* ignore */
+  }
+}

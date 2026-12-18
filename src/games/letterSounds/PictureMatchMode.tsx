@@ -12,7 +12,8 @@ import { FIRST_TRY_POINTS, MAX_SPEED_BONUS, pointsFor, timeBonusFor } from '../.
 import { describeLetter } from '../../lib/itemDisplay';
 import { cardLabel } from '../../data/letters';
 import { SOUND_LEVELS } from '../../data/curriculum';
-import { loadLevel, saveLevel } from '../../lib/levels';
+import { introSeen, loadLevel, markIntroSeen, saveLevel } from '../../lib/levels';
+import { SoundsIntro } from './SoundsIntro';
 import { LevelPicker } from '../../components/LevelPicker';
 import { GAME_ID, buildRound, newSessionOrder, quizPool, type RoundMode, type RoundOption } from './rounds';
 
@@ -34,6 +35,7 @@ const now = () => Date.now();
 export function PictureMatchMode({ speech }: Props) {
   const { speak } = speech;
   const [level, setLevel] = useState(() => loadLevel(GAME_ID, SOUND_LEVELS));
+  const [showIntro, setShowIntro] = useState(() => !introSeen(GAME_ID, level));
   const [sessionOrder, setSessionOrder] = useState(() => newSessionOrder(loadHistory(), level));
   const [index, setIndex] = useState(0);
   const [round, setRound] = useState(() => buildRound(sessionOrder[0], undefined, quizPool(level)));
@@ -63,10 +65,10 @@ export function PictureMatchMode({ speech }: Props) {
   // Say each round's prompt out loud: a non-reader can't use the letter without
   // its sound, and a picture's name (iguana, not "lizard") is part of the question.
   useEffect(() => {
-    if (phase !== 'playing') return;
+    if (phase !== 'playing' || showIntro) return;
     const id = setTimeout(round.mode === 'pickPicture' ? hearLetter : hearPicture, 400);
     return () => clearTimeout(id);
-  }, [round, phase, hearLetter, hearPicture]);
+  }, [round, phase, showIntro, hearLetter, hearPicture]);
 
   function startNewSession(nextLevel = level) {
     const order = newSessionOrder(loadHistory(), nextLevel);
@@ -90,6 +92,13 @@ export function PictureMatchMode({ speech }: Props) {
     setLevel(next);
     saveLevel(GAME_ID, next);
     startNewSession(next);
+    setShowIntro(!introSeen(GAME_ID, next));
+  }
+
+  function finishIntro() {
+    markIntroSeen(GAME_ID, level);
+    setShowIntro(false);
+    startNewSession();
   }
 
   function advance() {
@@ -183,6 +192,8 @@ export function PictureMatchMode({ speech }: Props) {
     );
   }
 
+  if (showIntro) return <SoundsIntro level={level} speech={speech} onDone={finishIntro} />;
+
   const isPickPicture = round.mode === 'pickPicture';
 
   return (
@@ -196,6 +207,7 @@ export function PictureMatchMode({ speech }: Props) {
           onChange={chooseLevel}
           disabled={busy}
           describe={(l) => l.items.join(' ')}
+          onIntro={() => setShowIntro(true)}
         />
 
         <div className="quiz-progress">

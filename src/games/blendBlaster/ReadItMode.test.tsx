@@ -5,8 +5,10 @@ import { ReadItMode } from './ReadItMode';
 import { fakeSpeech } from '../../test/fakeSpeech';
 import { BLEND_LEVELS } from '../../data/curriculum';
 import { spokenSounds } from '../../data/decodableWords';
+import { markIntroSeen } from '../../lib/levels';
 
 function setup() {
+  markIntroSeen('blend-words', 0);
   const { speech, speak } = fakeSpeech();
   render(<ReadItMode speech={speech} />);
   const target = document.querySelector('.blend-word')!.textContent!;
@@ -60,11 +62,47 @@ describe('Blend Blaster gameplay', () => {
     await waitFor(() => expect(screen.getByText(/Word 2 of/)).toBeInTheDocument(), { timeout: 2000 });
   });
 
-  it('remembers the level picked', async () => {
+  it('remembers the level picked, introducing it the first time', async () => {
     setup();
     await userEvent.click(screen.getByRole('button', { name: 'Level 3' }));
+    expect(localStorage.getItem('arcade.level.blend-words')).toBe('2');
+    expect(screen.getByRole('region', { name: 'Level 3 intro' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Skip intro' }));
     expect(screen.getByRole('button', { name: 'Level 3' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByText(/school Unit 5/)).toBeInTheDocument();
-    expect(localStorage.getItem('arcade.level.blend-words')).toBe('2');
+  });
+});
+
+describe('Blend Blaster level intro', () => {
+  beforeEach(() => localStorage.clear());
+
+  it('opens a new level with its lesson, then demonstrates blending on words not in the quiz', async () => {
+    const { speech, speak } = fakeSpeech();
+    render(<ReadItMode speech={speech} />);
+    const level = BLEND_LEVELS[0];
+    expect(screen.getByText(level.tip!)).toBeInTheDocument();
+    await waitFor(() => expect(speak).toHaveBeenCalledWith(level.tip, expect.anything()));
+
+    await userEvent.click(screen.getByRole('button', { name: /Next/ }));
+    const [example] = level.examples!;
+    // The demo lights each sound as it's said, then says the word.
+    await waitFor(() => expect(speak).toHaveBeenCalledWith(`${example}!`, expect.anything()));
+    for (const sound of spokenSounds(example)) expect(speak).toHaveBeenCalledWith(sound, expect.anything());
+    for (const quizWord of level.items) expect(speak.mock.calls.some(([t]) => t.includes(quizWord))).toBe(false);
+  });
+
+  it('starts the game after the intro, and does not replay it next time', async () => {
+    const { speech } = fakeSpeech();
+    const { unmount } = render(<ReadItMode speech={speech} />);
+    const next = () => screen.getByRole('button', { name: /Next|Let's play/ });
+    while (!screen.queryByRole('button', { name: /Let's play/ })) await userEvent.click(next());
+    await userEvent.click(next());
+    expect(screen.getByText(/Word 1 of/)).toBeInTheDocument();
+    unmount();
+
+    render(<ReadItMode speech={speech} />);
+    expect(screen.getByText(/Word 1 of/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /Intro/ }));
+    expect(screen.getByRole('region', { name: 'Level 1 intro' })).toBeInTheDocument();
   });
 });

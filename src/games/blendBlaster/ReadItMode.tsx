@@ -10,7 +10,8 @@ import { SessionReport, type ItemResult } from '../../components/SessionReport';
 import type { useSpeech } from '../../hooks/useSpeech';
 import { loadHistory, saveSessionEntry } from '../../lib/history';
 import { SLOW_ANSWER_MS } from '../../lib/constants';
-import { loadLevel, saveLevel } from '../../lib/levels';
+import { introSeen, loadLevel, markIntroSeen, saveLevel } from '../../lib/levels';
+import { BlendIntro } from './BlendIntro';
 import { playBlasterSound, playErrorSound } from '../../lib/sound';
 import { FIRST_TRY_POINTS, MAX_SPEED_BONUS, pointsFor, timeBonusFor } from '../../lib/scoring';
 import { describeDecodable } from '../../lib/itemDisplay';
@@ -33,6 +34,7 @@ const emojiFor = (word: string) => findDecodableWord(word)?.emoji ?? '❓';
 export function ReadItMode({ speech }: { speech: Speech }) {
   const { speak } = speech;
   const [level, setLevel] = useState(() => loadLevel(GAME_ID, BLEND_LEVELS));
+  const [showIntro, setShowIntro] = useState(() => !introSeen(GAME_ID, level));
   const [words, setWords] = useState(() => pickSessionWords(loadHistory(), level));
   const [index, setIndex] = useState(0);
   const [options, setOptions] = useState(() => buildOptions(words[0], blendPool(level)));
@@ -54,10 +56,10 @@ export function ReadItMode({ speech }: { speech: Speech }) {
   const maxScore = words.length * (FIRST_TRY_POINTS + MAX_SPEED_BONUS);
 
   useEffect(() => {
-    if (phase !== 'playing' || index !== 0) return;
+    if (phase !== 'playing' || index !== 0 || showIntro) return;
     const id = setTimeout(() => speak('Read the word. Then find its picture!', { rate: 0.9 }), 400);
     return () => clearTimeout(id);
-  }, [speak, index, phase, words]);
+  }, [speak, index, phase, words, showIntro]);
 
   function resetRoundState() {
     setMisses(0);
@@ -86,6 +88,13 @@ export function ReadItMode({ speech }: { speech: Speech }) {
     setLevel(next);
     saveLevel(GAME_ID, next);
     startNewSession(next);
+    setShowIntro(!introSeen(GAME_ID, next));
+  }
+
+  function finishIntro() {
+    markIntroSeen(GAME_ID, level);
+    setShowIntro(false);
+    startNewSession();
   }
 
   function advance() {
@@ -185,6 +194,8 @@ export function ReadItMode({ speech }: { speech: Speech }) {
     );
   }
 
+  if (showIntro) return <BlendIntro level={level} speech={speech} onDone={finishIntro} />;
+
   const showHint = misses >= HINT_AFTER_MISSES && !hitWord;
 
   return (
@@ -192,7 +203,13 @@ export function ReadItMode({ speech }: { speech: Speech }) {
       <SpeechBubble message={message} />
 
       <div className="quiz-stage">
-        <LevelPicker levels={BLEND_LEVELS} value={level} onChange={chooseLevel} disabled={busy} />
+        <LevelPicker
+          levels={BLEND_LEVELS}
+          value={level}
+          onChange={chooseLevel}
+          disabled={busy}
+          onIntro={() => setShowIntro(true)}
+        />
 
         <div className="quiz-progress">
           <span>

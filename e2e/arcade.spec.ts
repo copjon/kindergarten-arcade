@@ -10,10 +10,17 @@ test.afterEach(() => {
   expect(pageErrors, 'uncaught errors in the page').toEqual([]);
 });
 
-async function openGame(page: Page, title: string) {
+async function openGame(page: Page, title: string, { keepIntro = false } = {}) {
   await page.goto('./');
   await page.getByText(title, { exact: true }).click();
   await expect(page.getByRole('heading', { level: 2 })).toContainText(title);
+  // A level's first visit opens with its intro; most tests go straight to the game.
+  if (!keepIntro) await skipIntroIfShown(page);
+}
+
+async function skipIntroIfShown(page: Page) {
+  const skip = page.getByRole('button', { name: 'Skip intro' });
+  if (await skip.isVisible()) await skip.click();
 }
 
 /**
@@ -93,6 +100,7 @@ test.describe('Alpha Blast', () => {
   test('picking a later level is remembered', async ({ page }) => {
     await openGame(page, 'Alpha Blast');
     await page.getByRole('button', { name: 'Level 4' }).click();
+    await skipIntroIfShown(page);
     await expect(page.getByText(/ch sh th q ng/)).toBeVisible();
     await expect(page.getByText('Letter 1 of 10')).toBeVisible();
     await page.reload();
@@ -117,6 +125,26 @@ test.describe('Alpha Blast', () => {
 });
 
 test.describe('Blend Blaster', () => {
+  test('a new level opens with an intro that demonstrates blending, then the game', async ({ page }) => {
+    await openGame(page, 'Blend Blaster', { keepIntro: true });
+    await expect(page.getByRole('region', { name: 'Level 1 intro' })).toBeVisible();
+    await expect(page.getByText(/say each sound, then blend/)).toBeVisible();
+    await page.getByRole('button', { name: /Next/ }).click();
+    await expect(page.locator('.sound-tile')).toHaveText(['m', 'a', 't']);
+    while (!(await page.getByRole('button', { name: /Let's play/ }).isVisible())) {
+      await page.getByRole('button', { name: /Next/ }).click();
+    }
+    await page.getByRole('button', { name: /Let's play/ }).click();
+    await expect(page.getByText('Word 1 of 6')).toBeVisible();
+
+    // Seen once, it doesn't come back on its own, but the Intro button replays it.
+    await page.reload();
+    await page.getByText('Blend Blaster', { exact: true }).click();
+    await expect(page.getByText('Word 1 of 6')).toBeVisible();
+    await page.getByRole('button', { name: /Intro/ }).click();
+    await expect(page.getByRole('region', { name: 'Level 1 intro' })).toBeVisible();
+  });
+
   test('reading the word and blasting its picture scores and moves on', async ({ page }) => {
     await openGame(page, 'Blend Blaster');
     await expect(page.getByText('Word 1 of 6')).toBeVisible();

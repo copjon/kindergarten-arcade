@@ -27,7 +27,7 @@ In a Claude Code cloud container, Playwright's bundled browser may not match; po
   - The scored mode component (e.g. `InvadersMode.tsx`, `BlastMode.tsx`) takes `{ speech }` so tests can pass `fakeSpeech()`.
 - `src/data/` — content plus guardrail tests. `curriculum.ts` holds each game's levels (see "Curriculum" below); `letters.ts` (letters + digraphs), `decodableWords.ts` (Blend Blaster words and their sound spellings), `trickyWords.ts`, `mathFacts.ts`.
 - `src/lib/` — shared logic: `scoring` (points + speed bonus), `practice` (adaptive weighting from history), `levels` (cumulative level pools, new-item boost, remembered level per game), `history` (localStorage), `itemDisplay` (how items show in reports/parent dashboard), `sound` (Web Audio blaster/buzzer), `random.shuffle`.
-- `src/components/` — shared UI: `GameShell`, `SessionReport`, `ParentsView`, `SpeechBubble`, `BlastBurst`, `LaserShot`, `VoicePicker`, `LevelPicker`.
+- `src/components/` — shared UI: `GameShell`, `SessionReport`, `ParentsView`, `SpeechBubble`, `BlastBurst`, `LaserShot`, `VoicePicker`, `LevelPicker`, `LevelIntro`.
 - `src/hooks/useSpeech.ts` — Web Speech API wrapper; `speak()` returns a promise that resolves when done.
 - `src/index.css` — all styles in one file, one commented section per feature; colors are CSS variables on `:root`.
 - `e2e/arcade.spec.ts` — Playwright functional tests.
@@ -38,8 +38,9 @@ Reading content follows Metro Nashville Public Schools' kindergarten sequence: t
 
 - **Sounds first.** Prompts say the sound ("mmm"), not the letter name; names are taught in Unit 6.
 - **Only taught sounds.** A level's words and distractors use only sounds taught by that unit (`decodableWords.test.ts` checks Levels 1–4).
-- **Tricky Words aren't whole-word memorization.** The child sounds out the regular part and remembers the tricky part; `trickyWords.ts` marks it (`w[a]s`) as the guides underline it. Call them "Tricky Words" (the school's term), not heart or sight words.
+- **Tricky Words aren't whole-word memorization.** The child sounds out the regular part and remembers the tricky part; `trickyWords.ts` marks it, and what it says, as the guides do (`w[a=uh]s`). Call them "Tricky Words" (the school's term), not heart or sight words.
 - **The child blends.** Reading games never say the target word before it's answered; help says the separate sounds only.
+- **Every level has an intro** (`LevelIntro` + a per-game `*Intro.tsx`), shown on the level's first visit (`introSeen`/`markIntroSeen` in `lib/levels`) and replayable from the level picker. Blend Blaster's intro examples (`examples` on its levels) must stay out of the quiz. Gameplay tests that aren't about the intro call `markIntroSeen` first; e2e's `openGame` skips it.
 
 ## Adding a game
 

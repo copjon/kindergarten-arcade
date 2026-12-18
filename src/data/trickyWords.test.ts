@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { TRICKY_WORDS, wordParts } from './trickyWords';
+import { TRICKY_WORDS, findTrickyWord, trickyExplanation, wordParts } from './trickyWords';
 import { TRICKY_WORD_LEVELS } from './curriculum';
 
 describe('tricky word data', () => {
@@ -23,15 +23,30 @@ describe('tricky word data', () => {
   });
 
   it('splits a marked word into regular and tricky parts', () => {
-    expect(wordParts('w[a]s')).toEqual([
+    expect(wordParts('w[a=uh]s')).toEqual([
       { text: 'w', tricky: false },
-      { text: 'a', tricky: true },
+      { text: 'a', tricky: true, says: 'uh' },
       { text: 's', tricky: false },
     ]);
-    expect(wordParts('[wh][y]')).toEqual([
-      { text: 'wh', tricky: true },
-      { text: 'y', tricky: true },
+    expect(wordParts('[wh=wuh][y=eye]')).toEqual([
+      { text: 'wh', tricky: true, says: 'wuh' },
+      { text: 'y', tricky: true, says: 'eye' },
     ]);
+    expect(wordParts('[one]')).toEqual([{ text: 'one', tricky: true }]);
+  });
+
+  it('says what each tricky part says, unless the whole word is tricky', () => {
+    for (const w of TRICKY_WORDS) {
+      const parts = wordParts(w.parts).filter((p) => p.tricky);
+      if (parts.length === 1 && parts[0].text === w.word) continue;
+      for (const p of parts) expect(p.says, `${w.word}: ${p.text}`).toBeTruthy();
+    }
+  });
+
+  it('explains a Tricky Word the way the Teacher Guides do', () => {
+    expect(trickyExplanation(findTrickyWord('was')!)).toBe('In was, the A says uh.');
+    expect(trickyExplanation(findTrickyWord('where')!)).toBe('In where, the letters W, H say wuh, and the letters E, R, E say air.');
+    expect(trickyExplanation(findTrickyWord('one')!)).toBe('The whole word one is tricky!');
   });
 
   it('uses each word, as a whole word, in its own example sentence', () => {

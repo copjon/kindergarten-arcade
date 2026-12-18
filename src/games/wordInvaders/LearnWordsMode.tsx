@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { TRICKY_WORDS, findTrickyWord, wordParts } from '../../data/trickyWords';
+import { TRICKY_WORDS, findTrickyWord } from '../../data/trickyWords';
+import { TrickyWordText } from './TrickyWordText';
 import { TRICKY_WORD_LEVELS } from '../../data/curriculum';
 import type { useSpeech } from '../../hooks/useSpeech';
 
@@ -16,23 +17,6 @@ function HighlightedSentence({ sentence, word }: { sentence: string; word: strin
           </mark>
         ) : (
           <span key={i}>{part}</span>
-        ),
-      )}
-    </>
-  );
-}
-
-/** The word with its tricky part underlined, the way the school's readers print it. */
-export function TrickyWordText({ parts }: { parts: string }) {
-  return (
-    <>
-      {wordParts(parts).map((part, i) =>
-        part.tricky ? (
-          <span key={i} className="tricky-part">
-            {part.text}
-          </span>
-        ) : (
-          <span key={i}>{part.text}</span>
         ),
       )}
     </>

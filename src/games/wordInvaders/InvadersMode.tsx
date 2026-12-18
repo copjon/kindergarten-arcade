@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type AnimationEvent, type CSSProperties } from 'react';
 import { findTrickyWord } from '../../data/trickyWords';
 import { TRICKY_WORD_LEVELS } from '../../data/curriculum';
-import { loadLevel, saveLevel } from '../../lib/levels';
+import { introSeen, loadLevel, markIntroSeen, saveLevel } from '../../lib/levels';
+import { TrickyWordsIntro } from './TrickyWordsIntro';
 import { LevelPicker } from '../../components/LevelPicker';
 import { CHEERS, pickRandom } from '../../data/phrases';
 import { SpeechBubble } from '../../components/SpeechBubble';
@@ -27,6 +28,7 @@ const now = () => Date.now();
 export function InvadersMode({ speech }: { speech: Speech }) {
   const { speak } = speech;
   const [level, setLevel] = useState(() => loadLevel(GAME_ID, TRICKY_WORD_LEVELS));
+  const [showIntro, setShowIntro] = useState(() => !introSeen(GAME_ID, level));
   const [words, setWords] = useState(() => pickSessionWords(loadHistory(), level));
   const [order, setOrder] = useState(() => buildOrder(words));
   const [index, setIndex] = useState(0);
@@ -49,10 +51,10 @@ export function InvadersMode({ speech }: { speech: Speech }) {
   const targetInfo = findTrickyWord(target)!;
 
   useEffect(() => {
-    if (phase !== 'playing') return;
+    if (phase !== 'playing' || showIntro) return;
     const id = setTimeout(() => speak(target, { rate: 0.8, pitch: 1.1 }), 400);
     return () => clearTimeout(id);
-  }, [speak, target, index, wave, phase]);
+  }, [speak, target, index, wave, phase, showIntro]);
 
   function resetRoundState() {
     setWave(0);
@@ -82,6 +84,13 @@ export function InvadersMode({ speech }: { speech: Speech }) {
     setLevel(next);
     saveLevel(GAME_ID, next);
     startNewSession(next);
+    setShowIntro(!introSeen(GAME_ID, next));
+  }
+
+  function finishIntro() {
+    markIntroSeen(GAME_ID, level);
+    setShowIntro(false);
+    startNewSession();
   }
 
   function advance() {
@@ -187,6 +196,8 @@ export function InvadersMode({ speech }: { speech: Speech }) {
     );
   }
 
+  if (showIntro) return <TrickyWordsIntro level={level} speech={speech} onDone={finishIntro} />;
+
   const showHint = misses >= HINT_AFTER_MISSES && !hitWord;
 
   return (
@@ -194,7 +205,13 @@ export function InvadersMode({ speech }: { speech: Speech }) {
       <SpeechBubble message={message} />
 
       <div className="quiz-stage">
-        <LevelPicker levels={TRICKY_WORD_LEVELS} value={level} onChange={chooseLevel} disabled={busy} />
+        <LevelPicker
+          levels={TRICKY_WORD_LEVELS}
+          value={level}
+          onChange={chooseLevel}
+          disabled={busy}
+          onIntro={() => setShowIntro(true)}
+        />
 
         <div className="quiz-progress">
           <span>

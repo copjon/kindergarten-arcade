@@ -1650,3 +1650,96 @@ button {
   line-height: 1;
   min-height: 1.1em;
 }
+
+/* ---------- Level intros ---------- */
+.intro-card {
+  background: var(--card);
+  border-radius: 14px;
+  box-shadow: 0 10px 0 rgba(0, 0, 0, 0.04), 0 20px 40px var(--shadow);
+  padding: 22px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.intro-title {
+  margin: 0;
+  font-family: 'Baloo 2', sans-serif;
+  font-weight: 800;
+  font-size: 1.1rem;
+  color: var(--ink);
+}
+
+.intro-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-height: 220px;
+  justify-content: center;
+}
+
+.intro-big {
+  font-family: 'Baloo 2', sans-serif;
+  font-weight: 800;
+  font-size: clamp(3.4rem, 16vw, 5rem);
+  line-height: 1.1;
+  color: var(--purple);
+}
+
+.intro-picture {
+  font-size: clamp(3rem, 14vw, 4.5rem);
+  line-height: 1;
+}
+
+.intro-text {
+  margin: 0;
+  font-size: 1.15rem;
+  color: var(--ink);
+  max-width: 28em;
+}
+
+.intro-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.intro-tiles .letter-tile {
+  pointer-events: none;
+  min-width: 56px;
+}
+
+.intro-dots {
+  display: flex;
+  gap: 6px;
+}
+
+.intro-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--line);
+}
+
+.intro-dot.on {
+  background: var(--coral);
+}
+
+.intro-skip,
+.intro-replay {
+  font-family: 'Baloo 2', sans-serif;
+  border: none;
+  background: none;
+  color: var(--ink-soft);
+  text-decoration: underline;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.intro-replay {
+  margin-left: 6px;
+}
