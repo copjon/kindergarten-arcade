@@ -71,7 +71,7 @@ npm test            # unit tests (Vitest + Testing Library)
 npm run test:e2e    # functional tests (Playwright) against a local production build
 ```
 
-- **Unit tests** live next to the code (`src/**/*.test.ts(x)`) and cover scoring, round building, history storage, the report and parent dashboard, gameplay, and data guardrails (e.g. every picture word starts with its letter, and no emoji is reused across letters). They run as part of `npm run build`, so a failing test stops the build.
+- **Unit tests** live next to the code (`src/**/*.test.ts(x)`) and cover scoring, round building, history storage, the report and parent dashboard, gameplay, and data guardrails (e.g. every picture word starts with its letter, no emoji is reused across letters, and every drawn picture renders). They run as part of `npm run build`, so a failing test stops the build.
 - **Functional tests** live in `e2e/` and play the games in real desktop and mobile Chrome. Set `BASE_URL` to run them against a deployed site instead of a local build.
 
 ## Deployment

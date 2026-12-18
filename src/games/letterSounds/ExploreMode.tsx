@@ -9,6 +9,7 @@ import {
   type LetterPicture,
 } from "../../data/letters";
 import type { useSpeech } from "../../hooks/useSpeech";
+import { Picture } from '../../components/Picture';
 
 type Speech = ReturnType<typeof useSpeech>;
 
@@ -56,7 +57,7 @@ export function ExploreMode({ speech }: Props) {
           title="Tap for another picture"
         >
           <span role="img" aria-hidden="true">
-            {picture.emoji}
+            <Picture emoji={picture.emoji} />
           </span>
         </button>
         <div className="spotlight-letter">{cardLabel(current.letter)}</div>

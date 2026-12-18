@@ -2,6 +2,7 @@ import { SOUND_LEVELS } from '../../data/curriculum';
 import { SOUND_CARDS, cardLabel, type LetterInfo } from '../../data/letters';
 import { LevelIntro, YourTurn, type IntroSlide } from '../../components/LevelIntro';
 import type { useSpeech } from '../../hooks/useSpeech';
+import { Picture } from '../../components/Picture';
 
 type Speech = ReturnType<typeof useSpeech>;
 
@@ -46,7 +47,7 @@ export function SoundsIntro({ level, speech, onDone }: Props) {
                 aria-label={`Hear the sound for ${card.letter}`}
               >
                 <span className="intro-pic-emoji" aria-hidden="true">
-                  {card.pictures[0].emoji}
+                  <Picture emoji={card.pictures[0].emoji} />
                 </span>
                 <span className="intro-pic-letter">{cardLabel(card.letter)}</span>
               </button>
@@ -76,7 +77,7 @@ export function SoundsIntro({ level, speech, onDone }: Props) {
                   aria-label={`Hear ${p.word}`}
                 >
                   <span className="intro-pic-emoji" aria-hidden="true">
-                    {p.emoji}
+                    <Picture emoji={p.emoji} />
                   </span>
                   <MarkedWord word={p.word} card={card} />
                 </button>

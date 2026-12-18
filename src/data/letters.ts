@@ -13,7 +13,15 @@ export interface LetterInfo {
 
 // Picture words are chosen to avoid common synonyms that start with a
 // different letter (e.g. a soccer ball ⚽ reads as "soccer" as easily as
-// "ball", so B uses a baseball ⚾ instead — same letter either way).
+// "ball", so B uses a baseball ⚾ instead — same letter either way). That
+// rules out a gorilla ("monkey"), a jacket ("coat"), a nurse ("doctor"), a
+// notebook ("book"), a rabbit ("bunny"), a panda or koala ("bear"), a gift
+// ("present"), a rose ("flower"), a ship ("boat"), a chick ("duck"), a
+// prince for king, an astronaut ("spaceman"), a ball of yarn and a shushing
+// face (it's "shh"). 0️⃣ is out because it reads as the letter O.
+// An emoji that isn't clearly one thing (an elevator, a yellow circle, an ox
+// that reads as "cow") is left out too. A letter with no clear emoji gets a
+// drawing (see components/Picture.tsx).
 //
 // Every picture word must also *start with the letter's sound*, not just its
 // spelling: vowels teach the short sound, so no ice cream for "ih" or eight
@@ -26,7 +34,6 @@ export const LETTERS: LetterInfo[] = [
       { word: 'apple', emoji: '🍎' },
       { word: 'ant', emoji: '🐜' },
       { word: 'avocado', emoji: '🥑' },
-      { word: 'astronaut', emoji: '👨‍🚀' },
     ],
   },
   {
@@ -66,7 +73,6 @@ export const LETTERS: LetterInfo[] = [
       { word: 'egg', emoji: '🥚' },
       { word: 'elephant', emoji: '🐘' },
       { word: 'elf', emoji: '🧝' },
-      { word: 'elevator', emoji: '🛗' },
     ],
   },
   {
@@ -84,7 +90,6 @@ export const LETTERS: LetterInfo[] = [
     sound: 'guh',
     pictures: [
       { word: 'goat', emoji: '🐐' },
-      { word: 'gorilla', emoji: '🦍' },
       { word: 'guitar', emoji: '🎸' },
       { word: 'grapes', emoji: '🍇' },
     ],
@@ -103,8 +108,8 @@ export const LETTERS: LetterInfo[] = [
     letter: 'i',
     sound: 'ih',
     pictures: [
-      { word: 'iguana', emoji: '🦎' },
-      { word: 'inchworm', emoji: '🐛' },
+      // No emoji shows a short-i word clearly (an iguana reads as "lizard", an inchworm as "caterpillar").
+      { word: 'igloo', emoji: 'svg:igloo' },
     ],
   },
   {
@@ -112,7 +117,6 @@ export const LETTERS: LetterInfo[] = [
     sound: 'juh',
     pictures: [
       { word: 'juice', emoji: '🧃' },
-      { word: 'jacket', emoji: '🧥' },
       { word: 'jar', emoji: '🫙' },
     ],
   },
@@ -123,7 +127,6 @@ export const LETTERS: LetterInfo[] = [
       { word: 'kite', emoji: '🪁' },
       { word: 'key', emoji: '🔑' },
       { word: 'kangaroo', emoji: '🦘' },
-      { word: 'koala', emoji: '🐨' },
     ],
   },
   {
@@ -131,7 +134,7 @@ export const LETTERS: LetterInfo[] = [
     sound: 'lll',
     pictures: [
       { word: 'lion', emoji: '🦁' },
-      { word: 'leaf', emoji: '🍃' },
+      { word: 'leaf', emoji: '🍁' },
       { word: 'leg', emoji: '🦵' },
       { word: 'lemon', emoji: '🍋' },
     ],
@@ -151,9 +154,9 @@ export const LETTERS: LetterInfo[] = [
     sound: 'nnn',
     pictures: [
       { word: 'nose', emoji: '👃' },
-      { word: 'notebook', emoji: '📓' },
+      { word: 'ninja', emoji: '🥷' },
       { word: 'nine', emoji: '9️⃣' },
-      { word: 'nurse', emoji: '👩‍⚕️' },
+      { word: 'nest', emoji: '🪺' },
     ],
   },
   {
@@ -161,9 +164,7 @@ export const LETTERS: LetterInfo[] = [
     sound: 'aw',
     pictures: [
       { word: 'octopus', emoji: '🐙' },
-      { word: 'otter', emoji: '🦦' },
       { word: 'olive', emoji: '🫒' },
-      { word: 'ox', emoji: '🐂' },
     ],
   },
   {
@@ -173,7 +174,6 @@ export const LETTERS: LetterInfo[] = [
       { word: 'pig', emoji: '🐷' },
       { word: 'pizza', emoji: '🍕' },
       { word: 'penguin', emoji: '🐧' },
-      { word: 'panda', emoji: '🐼' },
     ],
   },
   {
@@ -181,14 +181,12 @@ export const LETTERS: LetterInfo[] = [
     sound: 'kwuh',
     pictures: [
       { word: 'question', emoji: '❓' },
-      { word: 'quiet', emoji: '🤫' },
     ],
   },
   {
     letter: 'r',
     sound: 'rrr',
     pictures: [
-      { word: 'rabbit', emoji: '🐇' },
       { word: 'rainbow', emoji: '🌈' },
       { word: 'robot', emoji: '🤖' },
       { word: 'rocket', emoji: '🚀' },
@@ -219,7 +217,6 @@ export const LETTERS: LetterInfo[] = [
     sound: 'uh',
     pictures: [
       { word: 'umbrella', emoji: '☂️' },
-      { word: 'upside down', emoji: '🙃' },
     ],
   },
   {
@@ -256,9 +253,7 @@ export const LETTERS: LetterInfo[] = [
     letter: 'y',
     sound: 'yuh',
     pictures: [
-      { word: 'yarn', emoji: '🧶' },
       { word: 'yo-yo', emoji: '🪀' },
-      { word: 'yellow', emoji: '🟡' },
     ],
   },
   {
@@ -266,7 +261,6 @@ export const LETTERS: LetterInfo[] = [
     sound: 'zzz',
     pictures: [
       { word: 'zebra', emoji: '🦓' },
-      { word: 'zero', emoji: '0️⃣' },
     ],
   },
 ];
@@ -294,14 +288,13 @@ export const DIGRAPHS: LetterInfo[] = [
       { word: 'cheese', emoji: '🧀' },
       { word: 'chair', emoji: '🪑' },
       { word: 'cherries', emoji: '🍒' },
-      { word: 'chick', emoji: '🐤' },
+      { word: 'chocolate', emoji: '🍫' },
     ],
   },
   {
     letter: 'sh',
     sound: 'shhh',
     pictures: [
-      { word: 'ship', emoji: '🚢' },
       { word: 'sheep', emoji: '🐑' },
       { word: 'shell', emoji: '🐚' },
       { word: 'shark', emoji: '🦈' },
@@ -312,7 +305,7 @@ export const DIGRAPHS: LetterInfo[] = [
     sound: 'thh',
     pictures: [
       { word: 'thumb', emoji: '👍' },
-      { word: 'thread', emoji: '🧵' },
+      { word: 'three', emoji: '3️⃣' },
     ],
   },
   {
@@ -320,7 +313,6 @@ export const DIGRAPHS: LetterInfo[] = [
     sound: 'nng',
     pictures: [
       { word: 'ring', emoji: '💍' },
-      { word: 'king', emoji: '🤴' },
     ],
     soundAt: 'end',
   },

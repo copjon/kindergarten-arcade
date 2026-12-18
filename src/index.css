@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Baloo+2:wght@500;600;700;800&family=Quicksand:wght@500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Andika:wght@400;700&family=Baloo+2:wght@500;600;700;800&family=Quicksand:wght@500;600;700&display=swap');
 
 :root {
   --coral: #ff2d6d;
@@ -21,6 +21,8 @@
   --arcade-grid: rgba(0, 229, 255, 0.09);
   --on-dark: #f4f1ff;
   --on-dark-soft: #b7abe6;
+  /* Letters and words a child reads: Andika is made for early readers (capital I has bars, so it can't pass for l). */
+  --read-font: 'Andika', 'Baloo 2', sans-serif;
 }
 
 * {
@@ -1840,4 +1842,32 @@ button {
   margin: 0;
   font-size: 1rem;
   color: var(--ink-soft);
+}
+
+/* ---------- Reading text ---------- */
+.spotlight-letter,
+.spotlight-word,
+.letter-tile,
+.match-letter,
+.opt,
+.review-letter,
+.invader-word,
+.learn-word,
+.learn-sentence,
+.blend-word,
+.sound-tile,
+.intro-big,
+.intro-pic-letter,
+.intro-pic-word,
+.intro-sentence {
+  font-family: var(--read-font);
+  font-weight: 700;
+}
+
+.match-picture svg,
+.opt svg,
+.spotlight-emoji-btn svg,
+.intro-pic-emoji svg,
+.review-emoji svg {
+  vertical-align: -0.12em;
 }

@@ -56,7 +56,7 @@ export const BLEND_LEVELS: Level[] = [
   {
     name: 'Level 1',
     unit: 'Unit 3',
-    items: ['cat', 'dog', 'mom', 'dad', 'tag', 'mad'],
+    items: ['cat', 'dog', 'mom', 'dad', 'mad'],
     tip: 'Say each sound, then blend!',
     examples: [
       { word: 'dig', emoji: '⛏️' },
@@ -66,7 +66,7 @@ export const BLEND_LEVELS: Level[] = [
   {
     name: 'Level 2',
     unit: 'Unit 4',
-    items: ['hat', 'pig', 'pan', 'map', 'van', 'pen', 'ten', 'net', 'hen', 'pot', 'pin', 'sad', 'hot', 'cap', 'man'],
+    items: ['hat', 'pig', 'pan', 'map', 'van', 'pen', 'ten', 'net', 'hen', 'pin', 'sad', 'hot', 'cap'],
     tip: 'New sounds, new words!',
     examples: [
       { word: 'nap', emoji: '😴' },
@@ -96,7 +96,7 @@ export const BLEND_LEVELS: Level[] = [
   {
     name: 'Level 5',
     unit: 'Units 7–8',
-    items: ['ship', 'fish', 'ring', 'king', 'chick', 'duck', 'sock', 'rock', 'clock', 'shell', 'bell', 'egg', 'dress', 'truck'],
+    items: ['ship', 'fish', 'ring', 'king', 'duck', 'sock', 'rock', 'clock', 'shell', 'bell', 'egg', 'dress', 'truck', 'brush'],
     tip: 'Two letters, one sound!',
     examples: [
       { word: 'cash', emoji: '💵' },

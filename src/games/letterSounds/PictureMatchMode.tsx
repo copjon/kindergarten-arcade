@@ -16,6 +16,7 @@ import { introSeen, loadLevel, markIntroSeen, saveLevel } from '../../lib/levels
 import { SoundsIntro } from './SoundsIntro';
 import { LevelPicker } from '../../components/LevelPicker';
 import { GAME_ID, buildRound, newSessionOrder, quizPool, type RoundMode, type RoundOption } from './rounds';
+import { Picture } from '../../components/Picture';
 
 const GAME_TITLE = 'Alpha Blast';
 
@@ -63,7 +64,7 @@ export function PictureMatchMode({ speech }: Props) {
   }, [speak, round.picture]);
 
   // Say each round's prompt out loud: a non-reader can't use the letter without
-  // its sound, and a picture's name (iguana, not "lizard") is part of the question.
+  // its sound, and a picture's name (igloo, not "house") is part of the question.
   useEffect(() => {
     if (phase !== 'playing' || showIntro) return;
     const id = setTimeout(round.mode === 'pickPicture' ? hearLetter : hearPicture, 400);
@@ -230,7 +231,7 @@ export function PictureMatchMode({ speech }: Props) {
             </button>
           ) : (
             <button className="match-picture" onClick={hearPicture} aria-label={`Hear the word for this picture`}>
-              {round.picture.emoji}
+              <Picture emoji={round.picture.emoji} />
             </button>
           )}
         </div>
@@ -249,7 +250,7 @@ export function PictureMatchMode({ speech }: Props) {
               aria-label={isPickPicture ? opt.word : `letter ${opt.letter}`}
             >
               {isPickPicture ? (
-                opt.emoji
+                <Picture emoji={opt.emoji!} />
               ) : (
                 cardLabel(opt.letter)
               )}

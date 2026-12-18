@@ -8,7 +8,7 @@ describe('item display', () => {
   });
 
   it('shows digraphs lowercase, as one sound', () => {
-    expect(describeLetter('sh')).toMatchObject({ label: 'sh', tag: 'sh', icon: '🚢' });
+    expect(describeLetter('sh')).toMatchObject({ label: 'sh', tag: 'sh', icon: '🐑' });
   });
 
   it('shows decodable words with their picture', () => {

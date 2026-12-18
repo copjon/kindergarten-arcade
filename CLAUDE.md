@@ -58,4 +58,6 @@ Reading content follows Metro Nashville Public Schools' kindergarten sequence: t
 - Word Invaders keeps the game id `sight-words` (it's in saved history) even though it now teaches Tricky Words.
 - Moving targets (invader fleets) never settle; Playwright clicks on them need `{ force: true }`.
 - `prefers-reduced-motion` shrinks every animation to ~0ms, so an `animationend` handler fires instantly. The invader fleets are exempted (`animation: none`) because their landing handler would otherwise loop; do the same for any new animation that drives game logic.
+- Pictures must name one word only: no emoji a child could call something else (lizard/iguana, jacket/coat, yarn/string, a koala/otter read as "bear"). Where no emoji works, draw an SVG in `src/components/Picture.tsx` (`'svg:<name>'`, e.g. the igloo for i) and render items via `<Picture>`.
+- Letters and words kids read use `--read-font` (Andika), where capital I, lowercase l and the digit 1 look different; Baloo 2 stays for UI text.
 - Kid-facing text is short, encouraging, and spoken aloud; math says "subtract" (not "take away" or "minus"). When a game helps with counting, the child does the counting; never count or reveal the answer for them.
