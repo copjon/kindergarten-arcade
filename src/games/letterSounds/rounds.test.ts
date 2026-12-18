@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { LETTERS, soundsAlike } from '../../data/letters';
+import { SOUND_CARDS, soundsAlike } from '../../data/letters';
+import { SOUND_LEVELS } from '../../data/curriculum';
 import type { SessionEntry } from '../../lib/history';
-import { OPTION_COUNT, QUIZ_LETTERS, SESSION_LETTERS, buildRound, newSessionOrder } from './rounds';
+import { OPTION_COUNT, QUIZ_LETTERS, SESSION_LETTERS, buildRound, newSessionOrder, quizPool } from './rounds';
 
 describe('Alpha Blast rounds', () => {
   it('asks a short session of distinct quizzable letters', () => {
@@ -11,9 +12,41 @@ describe('Alpha Blast rounds', () => {
     for (const letter of order) expect(QUIZ_LETTERS.map((l) => l.letter)).toContain(letter);
   });
 
-  it('leaves out x, which is taught by its ending sound', () => {
+  it('leaves out x and ng, which are taught by their ending sound', () => {
     expect(QUIZ_LETTERS.map((l) => l.letter)).not.toContain('x');
-    expect(QUIZ_LETTERS).toHaveLength(LETTERS.length - 1);
+    expect(QUIZ_LETTERS.map((l) => l.letter)).not.toContain('ng');
+    expect(QUIZ_LETTERS).toHaveLength(SOUND_CARDS.length - 2);
+  });
+
+  it('starts with the first eight sounds the school teaches (Unit 3)', () => {
+    expect(quizPool(0)).toEqual(['m', 'a', 't', 'd', 'o', 'c', 'g', 'i']);
+    for (let run = 0; run < 20; run++) {
+      const order = newSessionOrder([], 0);
+      expect(order).toHaveLength(8);
+      for (const letter of order) expect(quizPool(0)).toContain(letter);
+    }
+  });
+
+  it('keeps every distractor inside the level being played', () => {
+    const pool = quizPool(1);
+    for (const letter of pool) {
+      for (let run = 0; run < 10; run++) {
+        for (const o of buildRound(letter, 'pickLetter', pool).options) expect(pool).toContain(o.letter);
+      }
+    }
+  });
+
+  it('leans each session toward the sounds its level adds', () => {
+    const fresh = new Set(SOUND_LEVELS[1].items);
+    let freshCount = 0;
+    for (let run = 0; run < 200; run++) freshCount += newSessionOrder([], 1).filter((l) => fresh.has(l)).length;
+    // 8 new + 8 review letters, new ones weighted double: well over half of each session.
+    expect(freshCount / 200).toBeGreaterThan(5.5);
+  });
+
+  it('covers every sound card in some level', () => {
+    const covered = SOUND_LEVELS.flatMap((l) => l.items).sort();
+    expect(covered).toEqual(SOUND_CARDS.map((l) => l.letter).sort());
   });
 
   it('brings back recently missed letters', () => {
@@ -28,7 +61,7 @@ describe('Alpha Blast rounds', () => {
       for (let run = 0; run < 20; run++) {
         for (const o of buildRound(target.letter).options) {
           if (o.letter === target.letter) continue;
-          const other = LETTERS.find((l) => l.letter === o.letter)!;
+          const other = SOUND_CARDS.find((l) => l.letter === o.letter)!;
           expect(soundsAlike(other, target), `${o.letter} offered for ${target.letter}`).toBe(false);
           expect(other.soundAt, o.letter).not.toBe('end');
         }
@@ -50,7 +83,7 @@ describe('Alpha Blast rounds', () => {
     const round = buildRound('m', 'pickPicture');
     for (const o of round.options) {
       expect(o.emoji).toBeTruthy();
-      expect(o.word?.[0]).toBe(o.letter);
+      expect(o.word?.startsWith(o.letter)).toBe(true);
     }
     const correct = round.options.find((o) => o.letter === 'm')!;
     expect(correct.word).toBe(round.picture.word);

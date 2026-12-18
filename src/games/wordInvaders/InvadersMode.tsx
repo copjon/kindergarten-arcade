@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState, type AnimationEvent, type CSSProperties } from 'react';
-import { SIGHT_WORDS } from '../../data/sightWords';
+import { findTrickyWord } from '../../data/trickyWords';
+import { TRICKY_WORD_LEVELS } from '../../data/curriculum';
+import { introSeen, loadLevel, markIntroSeen, saveLevel } from '../../lib/levels';
+import { TrickyWordsIntro } from './TrickyWordsIntro';
+import { LevelPicker } from '../../components/LevelPicker';
 import { CHEERS, pickRandom } from '../../data/phrases';
 import { SpeechBubble } from '../../components/SpeechBubble';
 import { BlastBurst } from '../../components/BlastBurst';
@@ -11,7 +15,7 @@ import { SLOW_ANSWER_MS } from '../../lib/constants';
 import { playBlasterSound, playErrorSound } from '../../lib/sound';
 import { FIRST_TRY_POINTS, MAX_SPEED_BONUS, pointsFor, timeBonusFor } from '../../lib/scoring';
 import { describeWord } from '../../lib/itemDisplay';
-import { GAME_ID, buildOptions, buildOrder, pickSessionWords } from './rounds';
+import { GAME_ID, buildOptions, buildOrder, pickSessionWords, wordPool } from './rounds';
 
 type Speech = ReturnType<typeof useSpeech>;
 
@@ -23,10 +27,12 @@ const now = () => Date.now();
 
 export function InvadersMode({ speech }: { speech: Speech }) {
   const { speak } = speech;
-  const [words, setWords] = useState(() => pickSessionWords(loadHistory()));
+  const [level, setLevel] = useState(() => loadLevel(GAME_ID, TRICKY_WORD_LEVELS));
+  const [showIntro, setShowIntro] = useState(() => !introSeen(GAME_ID, level));
+  const [words, setWords] = useState(() => pickSessionWords(loadHistory(), level));
   const [order, setOrder] = useState(() => buildOrder(words));
   const [index, setIndex] = useState(0);
-  const [options, setOptions] = useState(() => buildOptions(order[0]));
+  const [options, setOptions] = useState(() => buildOptions(order[0], wordPool(level)));
   const [wave, setWave] = useState(0);
   const [score, setScore] = useState(0);
   const [results, setResults] = useState<Record<string, ItemResult>>({});
@@ -42,13 +48,13 @@ export function InvadersMode({ speech }: { speech: Speech }) {
   const savedRef = useRef(false);
 
   const target = order[index];
-  const targetInfo = SIGHT_WORDS.find((w) => w.word === target)!;
+  const targetInfo = findTrickyWord(target)!;
 
   useEffect(() => {
-    if (phase !== 'playing') return;
+    if (phase !== 'playing' || showIntro) return;
     const id = setTimeout(() => speak(target, { rate: 0.8, pitch: 1.1 }), 400);
     return () => clearTimeout(id);
-  }, [speak, target, index, wave, phase]);
+  }, [speak, target, index, wave, phase, showIntro]);
 
   function resetRoundState() {
     setWave(0);
@@ -60,18 +66,31 @@ export function InvadersMode({ speech }: { speech: Speech }) {
     roundStart.current = now();
   }
 
-  function startNewSession() {
-    const nextWords = pickSessionWords(loadHistory());
+  function startNewSession(nextLevel = level) {
+    const nextWords = pickSessionWords(loadHistory(), nextLevel);
     const nextOrder = buildOrder(nextWords);
     setWords(nextWords);
     setOrder(nextOrder);
     setIndex(0);
-    setOptions(buildOptions(nextOrder[0]));
+    setOptions(buildOptions(nextOrder[0], wordPool(nextLevel)));
     setScore(0);
     setResults({});
     setPhase('playing');
     savedRef.current = false;
     resetRoundState();
+  }
+
+  function chooseLevel(next: number) {
+    setLevel(next);
+    saveLevel(GAME_ID, next);
+    startNewSession(next);
+    setShowIntro(!introSeen(GAME_ID, next));
+  }
+
+  function finishIntro() {
+    markIntroSeen(GAME_ID, level);
+    setShowIntro(false);
+    startNewSession();
   }
 
   function advance() {
@@ -81,7 +100,7 @@ export function InvadersMode({ speech }: { speech: Speech }) {
       return;
     }
     setIndex(next);
-    setOptions(buildOptions(order[next]));
+    setOptions(buildOptions(order[next], wordPool(level)));
     resetRoundState();
   }
 
@@ -170,12 +189,14 @@ export function InvadersMode({ speech }: { speech: Speech }) {
         items={words}
         results={results}
         noun="words"
-        perfectMessage="You know all your heart words by heart! ❤️🎉"
+        perfectMessage="You know all your Tricky Words! 🎉"
         describe={describeWord}
-        onPlayAgain={startNewSession}
+        onPlayAgain={() => startNewSession()}
       />
     );
   }
+
+  if (showIntro) return <TrickyWordsIntro level={level} speech={speech} onDone={finishIntro} />;
 
   const showHint = misses >= HINT_AFTER_MISSES && !hitWord;
 
@@ -184,6 +205,14 @@ export function InvadersMode({ speech }: { speech: Speech }) {
       <SpeechBubble message={message} />
 
       <div className="quiz-stage">
+        <LevelPicker
+          levels={TRICKY_WORD_LEVELS}
+          value={level}
+          onChange={chooseLevel}
+          disabled={busy}
+          onIntro={() => setShowIntro(true)}
+        />
+
         <div className="quiz-progress">
           <span>
             Wave {index + 1} of {order.length}

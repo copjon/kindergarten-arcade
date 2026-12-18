@@ -1,17 +1,23 @@
-import { SIGHT_WORDS } from '../../data/sightWords';
+import { TRICKY_WORD_LEVELS } from '../../data/curriculum';
 import type { SessionEntry } from '../../lib/history';
-import { pickPracticeItems, practiceWeights } from '../../lib/practice';
+import { levelPool, levelWeights } from '../../lib/levels';
+import { pickPracticeItems } from '../../lib/practice';
 import { shuffle } from '../../lib/random';
 
 export const GAME_ID = 'sight-words';
 export const WORDS_PER_SESSION = 6;
 export const APPEARANCES_PER_WORD = 2;
 export const OPTION_COUNT = 4;
-export const ALL_WORDS = SIGHT_WORDS.map((w) => w.word);
+export const ALL_WORDS = levelPool(TRICKY_WORD_LEVELS, TRICKY_WORD_LEVELS.length - 1);
 
-/** The session's words, weighted toward ones recently missed or answered slowly. */
-export function pickSessionWords(history: SessionEntry[] = []): string[] {
-  return pickPracticeItems(practiceWeights(ALL_WORDS, history, GAME_ID), WORDS_PER_SESSION);
+/** The words a level covers: its own Tricky Words and every earlier level's. */
+export function wordPool(level = TRICKY_WORD_LEVELS.length - 1): string[] {
+  return levelPool(TRICKY_WORD_LEVELS, level);
+}
+
+/** The session's words, leaning toward the level's new words and ones recently missed or answered slowly. */
+export function pickSessionWords(history: SessionEntry[] = [], level = TRICKY_WORD_LEVELS.length - 1): string[] {
+  return pickPracticeItems(levelWeights(TRICKY_WORD_LEVELS, level, history, GAME_ID), WORDS_PER_SESSION);
 }
 
 /** Every word appears APPEARANCES_PER_WORD times, never twice in a row. */
@@ -24,7 +30,7 @@ export function buildOrder(words: string[] = ALL_WORDS): string[] {
   return shuffle(pool);
 }
 
-/** Lower is more confusable: similar length, and a shared first letter (a / an / am / and). */
+/** Lower is more confusable: similar length, and a shared first letter (when / what / where / which). */
 function confusability(target: string, other: string): number {
   const sameStart = target[0].toLowerCase() === other[0].toLowerCase() ? 1 : 0;
   return Math.abs(target.length - other.length) - sameStart;
