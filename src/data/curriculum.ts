@@ -59,7 +59,7 @@ export const BLEND_LEVELS: Level[] = [
     items: ['cat', 'dog', 'mom', 'dad', 'mad'],
     tip: 'Say each sound, then blend!',
     examples: [
-      { word: 'dig', emoji: '⛏️' },
+      { word: 'dig', emoji: 'svg:shovel' },
       { word: 'dot', emoji: '🔴' },
     ],
   },

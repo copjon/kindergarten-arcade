@@ -82,7 +82,7 @@ describe('Blend Blaster level intro', () => {
     const level = BLEND_LEVELS[0];
     const [example] = level.examples!;
     expect(screen.getByText(level.tip!)).toBeInTheDocument();
-    expect(screen.getByText(example.emoji)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: `Blend ${example.word}` })).toBeInTheDocument();
     const tiles = screen.getAllByRole('button', { name: /^Hear the sound for/ });
     expect(tiles.map((t) => t.textContent)).toEqual(example.word.split(''));
     await new Promise((r) => setTimeout(r, 500));

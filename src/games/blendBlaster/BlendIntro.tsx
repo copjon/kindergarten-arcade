@@ -3,12 +3,13 @@ import { BLEND_LEVELS } from '../../data/curriculum';
 import { spokenSounds } from '../../data/decodableWords';
 import { LevelIntro, YourTurn, type IntroSlide } from '../../components/LevelIntro';
 import type { useSpeech } from '../../hooks/useSpeech';
+import { Picture } from '../../components/Picture';
 import { tilesFor } from './rounds';
 
 type Speech = ReturnType<typeof useSpeech>;
 
 /**
- * A word shown as its sounds flowing into its picture: d · i · g → ⛏️.
+ * A word shown as its sounds flowing into its picture: d · i · g → shovel.
  * Silent until tapped: a tile says its sound, the picture plays the whole
  * blend (each tile lights as its sound is said, then the word).
  */
@@ -51,7 +52,7 @@ function BlendDemo({ word, emoji, tip, speech }: { word: string; emoji: string; 
         </span>
         <button className="intro-pic-card blend-demo-picture" onClick={blend} aria-label={`Blend ${word}`}>
           <span className="intro-pic-emoji" aria-hidden="true">
-            {emoji}
+            <Picture emoji={emoji} />
           </span>
           <span className="intro-pic-word">{word}</span>
         </button>
