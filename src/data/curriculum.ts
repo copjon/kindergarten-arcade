@@ -56,17 +56,16 @@ export const BLEND_LEVELS: Level[] = [
   {
     name: 'Level 1',
     unit: 'Unit 3',
-    items: ['cat', 'dog', 'mom', 'dad', 'mad'],
+    items: ['cat', 'dog', 'dot', 'mad'],
     tip: 'Say each sound, then blend!',
     examples: [
       { word: 'dig', emoji: 'svg:shovel' },
-      { word: 'dot', emoji: '🔴' },
     ],
   },
   {
     name: 'Level 2',
     unit: 'Unit 4',
-    items: ['hat', 'pig', 'pan', 'map', 'van', 'pen', 'ten', 'net', 'hen', 'pin', 'sad', 'hot', 'cap'],
+    items: ['hat', 'pig', 'pan', 'map', 'van', 'pen', 'ten', 'net', 'hen', 'pin', 'sad', 'cap'],
     tip: 'New sounds, new words!',
     examples: [
       { word: 'nap', emoji: '😴' },
@@ -76,20 +75,20 @@ export const BLEND_LEVELS: Level[] = [
   {
     name: 'Level 3',
     unit: 'Unit 5',
-    items: ['bus', 'bug', 'bed', 'bat', 'mug', 'sun', 'nut', 'tub', 'web', 'log', 'box', 'fox', 'six', 'kid', 'rat', 'leg'],
+    items: ['bus', 'bug', 'bed', 'bat', 'mug', 'nut', 'tub', 'web', 'log', 'box', 'fox', 'six', 'kid', 'rat', 'leg'],
     tip: 'More new sounds!',
     examples: [
-      { word: 'yum', emoji: '😋' },
+      { word: 'sun', emoji: '☀️' },
       { word: 'cub', emoji: '🐻' },
     ],
   },
   {
     name: 'Level 4',
     unit: 'Unit 6',
-    items: ['frog', 'drum', 'flag', 'crab', 'sled', 'tent', 'plant', 'stop', 'swim', 'milk', 'hand', 'gift'],
+    items: ['frog', 'drum', 'flag', 'sled', 'tent', 'plant', 'stop', 'swim', 'milk', 'hand', 'gift'],
     tip: 'Two consonants together: say both!',
     examples: [
-      { word: 'grin', emoji: '😁' },
+      { word: 'crab', emoji: '🦀' },
       { word: 'drip', emoji: '💧' },
     ],
   },

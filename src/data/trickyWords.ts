@@ -32,7 +32,7 @@ export const TRICKY_WORDS: TrickyWord[] = [
   { word: 'all', parts: '[a=aw]ll', sentence: 'We all clap.', emoji: '👏' },
   { word: 'from', parts: 'fr[o=uh]m', sentence: 'A gift from Mom.', emoji: '🎁' },
   { word: 'one', parts: '[one]', sentence: 'I have one hat.', emoji: '☝️' },
-  { word: 'was', parts: 'w[a=uh]s', sentence: 'The dog was hot.', emoji: '🥵' },
+  { word: 'was', parts: 'w[a=uh]s', sentence: 'The dog was hot.', emoji: '🐕☀️' },
   // Unit 9
   { word: 'when', parts: '[wh=wuh]en', sentence: 'When can we go?', emoji: '⏰' },
   { word: 'word', parts: 'w[or=er]d', sentence: 'Read the word.', emoji: '📖' },

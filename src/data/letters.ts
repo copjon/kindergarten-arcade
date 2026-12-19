@@ -20,7 +20,8 @@ export interface LetterInfo {
 // prince for king, an astronaut ("spaceman"), a ball of yarn and a shushing
 // face (it's "shh"). 0️⃣ is out because it reads as the letter O.
 // An emoji that isn't clearly one thing (an elevator, a yellow circle, an ox
-// that reads as "cow") is left out too. A letter with no clear emoji gets a
+// that reads as "cow", an elf, a safety vest) is left out too, and so are
+// words too hard for a kindergartner (violin). A letter with no clear emoji gets a
 // drawing (see components/Picture.tsx).
 //
 // Every picture word must also *start with the letter's sound*, not just its
@@ -72,7 +73,7 @@ export const LETTERS: LetterInfo[] = [
     pictures: [
       { word: 'egg', emoji: '🥚' },
       { word: 'elephant', emoji: '🐘' },
-      { word: 'elf', emoji: '🧝' },
+      { word: 'eggplant', emoji: '🍆' },
     ],
   },
   {
@@ -223,9 +224,8 @@ export const LETTERS: LetterInfo[] = [
     letter: 'v',
     sound: 'vvv',
     pictures: [
-      { word: 'vest', emoji: '🦺' },
+      { word: 'van', emoji: '🚐' },
       { word: 'volcano', emoji: '🌋' },
-      { word: 'violin', emoji: '🎻' },
     ],
   },
   {

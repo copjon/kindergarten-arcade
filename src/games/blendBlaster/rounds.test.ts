@@ -32,9 +32,9 @@ describe('Blend Blaster rounds', () => {
 
   it('offers look-alike words so the first letter alone does not give it away', () => {
     for (let run = 0; run < 25; run++) {
-      const options = buildOptions('hat', blendPool(1)).filter((w) => w !== 'hat');
-      // One sound away, like cat and hot: two of the three letters in the same spot.
-      const oneSoundAway = options.filter((w) => [...w].filter((c, i) => c === 'hat'[i]).length === 2);
+      const options = buildOptions('pan', blendPool(1)).filter((w) => w !== 'pan');
+      // One sound away, like pan and pen: two of the three letters in the same spot.
+      const oneSoundAway = options.filter((w) => [...w].filter((c, i) => c === 'pan'[i]).length === 2);
       expect(oneSoundAway.length, options.join()).toBeGreaterThanOrEqual(2);
     }
   });

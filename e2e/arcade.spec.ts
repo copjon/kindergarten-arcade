@@ -135,24 +135,24 @@ test.describe('Blend Blaster', () => {
       await page.getByRole('button', { name: /Next/ }).click();
     }
     await page.getByRole('button', { name: /Let's play/ }).click();
-    await expect(page.getByText('Word 1 of 5')).toBeVisible();
+    await expect(page.getByText('Word 1 of 4')).toBeVisible();
 
     // Seen once, it doesn't come back on its own, but the Intro button replays it.
     await page.reload();
     await page.getByText('Blend Blaster', { exact: true }).click();
-    await expect(page.getByText('Word 1 of 5')).toBeVisible();
+    await expect(page.getByText('Word 1 of 4')).toBeVisible();
     await page.getByRole('button', { name: /Intro/ }).click();
     await expect(page.getByRole('region', { name: 'Level 1 intro' })).toBeVisible();
   });
 
   test('reading the word and blasting its picture scores and moves on', async ({ page }) => {
     await openGame(page, 'Blend Blaster');
-    await expect(page.getByText('Word 1 of 5')).toBeVisible();
+    await expect(page.getByText('Word 1 of 4')).toBeVisible();
     const word = (await page.locator('.blend-word').textContent())!;
     await page.getByRole('button', { name: `picture ${word}`, exact: true }).click();
     await expect(page.locator('.opt.right')).toHaveCount(1);
     await expect(page.locator('.quiz-score')).not.toHaveText('⭐ 0 pts');
-    await expect(page.getByText('Word 2 of 5')).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText('Word 2 of 4')).toBeVisible({ timeout: 15_000 });
   });
 
   test('Sound It Out hides the picture until the word is blended', async ({ page }) => {

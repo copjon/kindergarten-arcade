@@ -15,9 +15,7 @@ export const DECODABLE_WORDS: DecodableWord[] = [
   // Unit 3: m a t d o c g i
   { word: 'cat', emoji: '🐈' },
   { word: 'dog', emoji: '🐕' },
-  // A parent with a child, so mom and dad don't read as "woman" and "man".
-  { word: 'mom', emoji: '👩‍👦' },
-  { word: 'dad', emoji: '👨‍👦' },
+  { word: 'dot', emoji: '🔴' },
   { word: 'mad', emoji: '😠' },
   // Unit 4: + n h s f v z p e
   { word: 'hat', emoji: '🎩' },
@@ -31,7 +29,6 @@ export const DECODABLE_WORDS: DecodableWord[] = [
   { word: 'hen', emoji: '🐔' },
   { word: 'pin', emoji: '📌' },
   { word: 'sad', emoji: '😢' },
-  { word: 'hot', emoji: '🥵' },
   { word: 'cap', emoji: '🧢' },
   // Unit 5: + b l r u w j y x k
   { word: 'bus', emoji: '🚌' },
@@ -39,7 +36,6 @@ export const DECODABLE_WORDS: DecodableWord[] = [
   { word: 'bed', emoji: '🛏️' },
   { word: 'bat', emoji: '🦇' },
   { word: 'mug', emoji: '☕' },
-  { word: 'sun', emoji: '☀️' },
   { word: 'nut', emoji: '🥜' },
   { word: 'tub', emoji: '🛁' },
   { word: 'web', emoji: '🕸️' },
@@ -54,7 +50,6 @@ export const DECODABLE_WORDS: DecodableWord[] = [
   { word: 'frog', emoji: '🐸' },
   { word: 'drum', emoji: '🥁' },
   { word: 'flag', emoji: '🚩' },
-  { word: 'crab', emoji: '🦀' },
   { word: 'sled', emoji: '🛷' },
   { word: 'tent', emoji: '⛺' },
   { word: 'plant', emoji: '🪴' },
