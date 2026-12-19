@@ -130,7 +130,7 @@ test.describe('Blend Blaster', () => {
     await expect(page.getByRole('region', { name: 'Level 1 intro' })).toBeVisible();
     await expect(page.getByText('Say each sound, then blend!')).toBeVisible();
     await expect(page.locator('.sound-tile')).toHaveText(['d', 'i', 'g']);
-    await expect(page.getByRole('button', { name: 'Blend dig' })).toContainText('⛏️');
+    await expect(page.getByRole('button', { name: 'Blend dig' }).locator('svg[aria-label="shovel"]')).toBeVisible();
     while (!(await page.getByRole('button', { name: /Let's play/ }).isVisible())) {
       await page.getByRole('button', { name: /Next/ }).click();
     }
