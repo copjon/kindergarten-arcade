@@ -21,8 +21,8 @@ export interface LetterInfo {
 // face (it's "shh"). 0️⃣ is out because it reads as the letter O.
 // An emoji that isn't clearly one thing (an elevator, a yellow circle, an ox
 // that reads as "cow", an elf, a safety vest) is left out too, and so are
-// words too hard for a kindergartner (violin). A letter with no clear emoji gets a
-// drawing (see components/Picture.tsx).
+// words a kindergartner may not know (violin, eggplant). A letter with no
+// clear emoji gets a drawing (see components/Picture.tsx).
 //
 // Every picture word must also *start with the letter's sound*, not just its
 // spelling: vowels teach the short sound, so no ice cream for "ih" or eight
@@ -73,7 +73,6 @@ export const LETTERS: LetterInfo[] = [
     pictures: [
       { word: 'egg', emoji: '🥚' },
       { word: 'elephant', emoji: '🐘' },
-      { word: 'eggplant', emoji: '🍆' },
     ],
   },
   {
