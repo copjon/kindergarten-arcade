@@ -40,8 +40,8 @@ describe('ParentsView', () => {
   it('groups practice items per game and keeps words in their real case', () => {
     seed();
     render(<ParentsView onBack={() => {}} />);
-    expect(screen.getByRole('heading', { name: 'Words to work on' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Letters to work on' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Tricky Words to work on' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Letter sounds to work on' })).toBeInTheDocument();
     expect(screen.getAllByText('the').length).toBeGreaterThan(0);
     expect(screen.queryByText('THE')).not.toBeInTheDocument();
     expect(screen.getByText('Q')).toBeInTheDocument();

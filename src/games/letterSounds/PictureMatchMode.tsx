@@ -10,7 +10,13 @@ import { SLOW_ANSWER_MS } from '../../lib/constants';
 import { playBlasterSound, playErrorSound } from '../../lib/sound';
 import { FIRST_TRY_POINTS, MAX_SPEED_BONUS, pointsFor, timeBonusFor } from '../../lib/scoring';
 import { describeLetter } from '../../lib/itemDisplay';
-import { GAME_ID, buildRound, newSessionOrder, type RoundMode, type RoundOption } from './rounds';
+import { cardLabel } from '../../data/letters';
+import { SOUND_LEVELS } from '../../data/curriculum';
+import { introSeen, loadLevel, markIntroSeen, saveLevel } from '../../lib/levels';
+import { SoundsIntro } from './SoundsIntro';
+import { LevelPicker } from '../../components/LevelPicker';
+import { GAME_ID, buildRound, newSessionOrder, quizPool, type RoundMode, type RoundOption } from './rounds';
+import { Picture } from '../../components/Picture';
 
 const GAME_TITLE = 'Alpha Blast';
 
@@ -21,7 +27,7 @@ interface Props {
 }
 
 const PROMPTS: Record<RoundMode, string> = {
-  pickPicture: 'Which picture starts with this letter?',
+  pickPicture: 'Which picture starts with this sound?',
   pickLetter: 'Which letter does this picture start with?',
 };
 
@@ -29,9 +35,11 @@ const now = () => Date.now();
 
 export function PictureMatchMode({ speech }: Props) {
   const { speak } = speech;
-  const [sessionOrder, setSessionOrder] = useState(() => newSessionOrder(loadHistory()));
+  const [level, setLevel] = useState(() => loadLevel(GAME_ID, SOUND_LEVELS));
+  const [showIntro, setShowIntro] = useState(() => !introSeen(GAME_ID, level));
+  const [sessionOrder, setSessionOrder] = useState(() => newSessionOrder(loadHistory(), level));
   const [index, setIndex] = useState(0);
-  const [round, setRound] = useState(() => buildRound(sessionOrder[0]));
+  const [round, setRound] = useState(() => buildRound(sessionOrder[0], undefined, quizPool(level)));
   const [score, setScore] = useState(0);
   const [results, setResults] = useState<Record<string, ItemResult>>({});
   const [missedThisRound, setMissedThisRound] = useState(false);
@@ -45,9 +53,10 @@ export function PictureMatchMode({ speech }: Props) {
   const roundStart = useRef(now());
   const savedRef = useRef(false);
 
-  // Say the sound too: some letter names start with a different sound (W "double-you", Y "why", H "aitch").
+  // Sounds first, as the school teaches it: letter names come later (Unit 6),
+  // and some start with a different sound (W "double-you", Y "why", H "aitch").
   const hearLetter = useCallback(() => {
-    speak(`${round.target.letter.toUpperCase()} says ${round.target.sound}`, { rate: 0.8, pitch: 1.2 });
+    speak(`Which picture starts with ${round.target.sound}?`, { rate: 0.8, pitch: 1.2 });
   }, [speak, round.target]);
 
   const hearPicture = useCallback(() => {
@@ -55,16 +64,16 @@ export function PictureMatchMode({ speech }: Props) {
   }, [speak, round.picture]);
 
   // Say each round's prompt out loud: a non-reader can't use the letter without
-  // its sound, and a picture's name (iguana, not "lizard") is part of the question.
+  // its sound, and a picture's name (igloo, not "house") is part of the question.
   useEffect(() => {
-    if (phase !== 'playing') return;
+    if (phase !== 'playing' || showIntro) return;
     const id = setTimeout(round.mode === 'pickPicture' ? hearLetter : hearPicture, 400);
     return () => clearTimeout(id);
-  }, [round, phase, hearLetter, hearPicture]);
+  }, [round, phase, showIntro, hearLetter, hearPicture]);
 
-  function startNewSession() {
-    const order = newSessionOrder(loadHistory());
-    const firstRound = buildRound(order[0]);
+  function startNewSession(nextLevel = level) {
+    const order = newSessionOrder(loadHistory(), nextLevel);
+    const firstRound = buildRound(order[0], undefined, quizPool(nextLevel));
     setSessionOrder(order);
     setIndex(0);
     setRound(firstRound);
@@ -80,13 +89,26 @@ export function PictureMatchMode({ speech }: Props) {
     savedRef.current = false;
   }
 
+  function chooseLevel(next: number) {
+    setLevel(next);
+    saveLevel(GAME_ID, next);
+    startNewSession(next);
+    setShowIntro(!introSeen(GAME_ID, next));
+  }
+
+  function finishIntro() {
+    markIntroSeen(GAME_ID, level);
+    setShowIntro(false);
+    startNewSession();
+  }
+
   function advance() {
     const next = index + 1;
     if (next >= sessionOrder.length) {
       setPhase('report');
       return;
     }
-    const nextRound = buildRound(sessionOrder[next]);
+    const nextRound = buildRound(sessionOrder[next], undefined, quizPool(level));
     setIndex(next);
     setRound(nextRound);
     setMissedThisRound(false);
@@ -113,7 +135,7 @@ export function PictureMatchMode({ speech }: Props) {
       setScore((s) => s + points);
       setResults((prev) => ({ ...prev, [option.letter]: { missedFirstTry: missedThisRound, timeMs, points } }));
       setMessage(!missedThisRound && bonus >= MAX_SPEED_BONUS ? 'Lightning fast! ⚡' : pickRandom(CHEERS));
-      await speak(`${option.letter.toUpperCase()} is for ${round.picture.word}`, { rate: 0.85, pitch: 1.2 });
+      await speak(`${round.target.sound}, ${round.picture.word}!`, { rate: 0.85, pitch: 1.2 });
       setTimeout(() => {
         setBusy(false);
         advance();
@@ -166,10 +188,12 @@ export function PictureMatchMode({ speech }: Props) {
         noun="letters"
         perfectMessage="You know every letter sound, fast and confident. Amazing! 🎉"
         describe={describeLetter}
-        onPlayAgain={startNewSession}
+        onPlayAgain={() => startNewSession()}
       />
     );
   }
+
+  if (showIntro) return <SoundsIntro level={level} speech={speech} onDone={finishIntro} />;
 
   const isPickPicture = round.mode === 'pickPicture';
 
@@ -178,6 +202,15 @@ export function PictureMatchMode({ speech }: Props) {
       <SpeechBubble message={message} />
 
       <div className="quiz-stage">
+        <LevelPicker
+          levels={SOUND_LEVELS}
+          value={level}
+          onChange={chooseLevel}
+          disabled={busy}
+          describe={(l) => l.items.join(' ')}
+          onIntro={() => setShowIntro(true)}
+        />
+
         <div className="quiz-progress">
           <span>
             Letter {index + 1} of {sessionOrder.length}
@@ -193,18 +226,17 @@ export function PictureMatchMode({ speech }: Props) {
 
         <div className="match-target">
           {isPickPicture ? (
-            <button className="match-letter" onClick={hearLetter} aria-label={`Hear the letter ${round.target.letter}`}>
-              {round.target.letter.toUpperCase()}
-              {round.target.letter}
+            <button className="match-letter" onClick={hearLetter} aria-label={`Hear the sound for ${round.target.letter}`}>
+              {cardLabel(round.target.letter)}
             </button>
           ) : (
             <button className="match-picture" onClick={hearPicture} aria-label={`Hear the word for this picture`}>
-              {round.picture.emoji}
+              <Picture emoji={round.picture.emoji} />
             </button>
           )}
         </div>
         <p className="quiz-question">
-          {isPickPicture ? 'Tap the picture that starts with this letter' : 'Tap the letter this picture starts with'}
+          {isPickPicture ? 'Tap the picture that starts with this sound' : 'Tap the letter this picture starts with'}
         </p>
 
         <div className={`quiz-options ${isPickPicture ? 'picture-options' : ''}`}>
@@ -218,12 +250,9 @@ export function PictureMatchMode({ speech }: Props) {
               aria-label={isPickPicture ? opt.word : `letter ${opt.letter}`}
             >
               {isPickPicture ? (
-                opt.emoji
+                <Picture emoji={opt.emoji!} />
               ) : (
-                <>
-                  {opt.letter.toUpperCase()}
-                  {opt.letter}
-                </>
+                cardLabel(opt.letter)
               )}
               {shotLetter === opt.letter && <LaserShot />}
               {rightLetter === opt.letter && <BlastBurst />}

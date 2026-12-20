@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { clearHistory, loadHistory, type SessionEntry } from '../lib/history';
 import { formatDate, formatTime } from '../lib/format';
 import { PRACTICE_KINDS, describeItem } from '../lib/itemDisplay';
+import { Picture } from './Picture';
 
 interface Props {
   onBack: () => void;
@@ -71,7 +72,9 @@ export function ParentsView({ onBack }: Props) {
                     const display = describeItem(section.gameId, t.item);
                     return (
                       <div className="review-chip" key={t.item}>
-                        <span className="review-emoji">{display.icon}</span>
+                        <span className="review-emoji">
+                          <Picture emoji={display.icon} />
+                        </span>
                         <span className="review-letter">{display.label}</span>
                         <span className="review-time">
                           {t.missCount} missed · {t.slowCount} slow

@@ -26,7 +26,7 @@ export function WordInvadersGame({ onExit }: { onExit: () => void }) {
           onClick={() => setMode('learn')}
           aria-pressed={mode === 'learn'}
         >
-          ❤️ Learn Words
+          🧐 Learn Words
         </button>
       </div>
 

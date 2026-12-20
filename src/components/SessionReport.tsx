@@ -1,6 +1,7 @@
 import { formatTime } from '../lib/format';
 import { SLOW_ANSWER_MS } from '../lib/constants';
 import type { ItemDisplay } from '../lib/itemDisplay';
+import { Picture } from './Picture';
 
 export interface ItemResult {
   missedFirstTry: boolean;
@@ -58,7 +59,9 @@ export function SessionReport({ score, maxScore, items, results, noun, perfectMe
                 const display = describe(item);
                 return (
                   <div className="review-chip" key={item}>
-                    <span className="review-emoji">{display.icon}</span>
+                    <span className="review-emoji">
+                      <Picture emoji={display.icon} />
+                    </span>
                     <span className="review-letter">{display.label}</span>
                     <span className="review-time">{formatTime(result.timeMs)}</span>
                     <span className={`review-tag ${result.missedFirstTry ? 'missed' : 'slow'}`}>

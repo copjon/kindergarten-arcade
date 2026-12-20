@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ALL_WORDS, APPEARANCES_PER_WORD, OPTION_COUNT, WORDS_PER_SESSION, buildOptions, buildOrder, pickSessionWords } from './rounds';
+import { TRICKY_WORD_LEVELS } from '../../data/curriculum';
+import { ALL_WORDS, APPEARANCES_PER_WORD, OPTION_COUNT, WORDS_PER_SESSION, buildOptions, buildOrder, pickSessionWords, wordPool } from './rounds';
 
 describe('Word Invaders rounds', () => {
   it('picks a short set of distinct words for each session', () => {
@@ -10,9 +11,10 @@ describe('Word Invaders rounds', () => {
 
   it('repeats every word the same number of times per session', () => {
     for (let run = 0; run < 25; run++) {
-      const order = buildOrder();
-      expect(order).toHaveLength(ALL_WORDS.length * APPEARANCES_PER_WORD);
-      for (const word of ALL_WORDS) {
+      const words = ['the', 'a', 'of', 'was'];
+      const order = buildOrder(words);
+      expect(order).toHaveLength(words.length * APPEARANCES_PER_WORD);
+      for (const word of words) {
         expect(order.filter((w) => w === word)).toHaveLength(APPEARANCES_PER_WORD);
       }
     }
@@ -29,11 +31,29 @@ describe('Word Invaders rounds', () => {
 
   it('picks look-alike distractors so length alone does not give the answer away', () => {
     for (let run = 0; run < 25; run++) {
-      expect(buildOptions('a').sort()).toEqual(['I', 'a', 'am', 'an'].sort());
-      const forThe = buildOptions('the');
-      expect(forThe).toContain('and');
-      expect(forThe).toContain('to');
+      const forWhen = buildOptions('when');
+      for (const w of forWhen) expect(w.length, w).toBeGreaterThanOrEqual(3);
+      expect(forWhen.filter((w) => w.startsWith('w')).length).toBeGreaterThanOrEqual(3);
     }
+  });
+
+  it('starts with the Unit 8 Tricky Words', () => {
+    expect(wordPool(0)).toEqual(['the', 'a', 'of', 'all', 'from', 'one', 'was']);
+    for (let run = 0; run < 20; run++) {
+      for (const w of pickSessionWords([], 0)) expect(wordPool(0)).toContain(w);
+    }
+  });
+
+  it('keeps distractors inside the level being played', () => {
+    const pool = wordPool(0);
+    for (const target of pool) for (const w of buildOptions(target, pool)) expect(pool).toContain(w);
+  });
+
+  it('leans each session toward the words its level adds', () => {
+    const fresh = new Set(TRICKY_WORD_LEVELS[1].items);
+    let freshCount = 0;
+    for (let run = 0; run < 200; run++) freshCount += pickSessionWords([], 1).filter((w) => fresh.has(w)).length;
+    expect(freshCount / 200).toBeGreaterThan(3.5);
   });
 
   it('always offers the target once among distinct options', () => {

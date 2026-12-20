@@ -82,4 +82,14 @@ describe('Math Blasters gameplay', () => {
     expect(document.querySelector('.math-problem')!.textContent).toContain('+');
     expect(localStorage.getItem('mathBlasters.ops')).toBe('add');
   });
+
+  it('"Up to 5" keeps every number in the problem at 5 or less, and is remembered', async () => {
+    await startGame();
+    await userEvent.click(screen.getByRole('button', { name: 'Up to 5' }));
+    expect(localStorage.getItem('mathBlasters.max')).toBe('5');
+    const nums = document.querySelector('.math-problem')!.textContent!.match(/\d+/g)!.map(Number);
+    for (const n of nums) expect(n).toBeLessThanOrEqual(5);
+    expect(currentAnswer()).toBeLessThanOrEqual(5);
+    localStorage.removeItem('mathBlasters.max');
+  });
 });
